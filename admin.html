@@ -129,10 +129,22 @@ async function init(){
   const config=getConfig();
   if(!window.supabase||!window.supabase.createClient){setStatus('loginStatus','کتابخانه Supabase بارگذاری نشده است. اتصال اینترنت یا دسترسی به CDN را بررسی کنید.','error');$('loginBtn').disabled=true;return;}
   if(!config){setStatus('loginStatus','فایل rangenava-config.js پیدا نشد یا تنظیمات آن ناقص است.','error');$('loginBtn').disabled=true;return;}
-  supabaseClient=window.supabase.createClient(config.url,config.key);
+
+  // اصلاح اصلی: نشست در مرورگر ذخیره نمی‌شود.
+  supabaseClient=window.supabase.createClient(config.url,config.key,{
+   auth:{
+    persistSession:false,
+    autoRefreshToken:true,
+    detectSessionInUrl:false
+   }
+  });
+
   setStatus('loginStatus','اتصال اولیه آماده است. ایمیل و رمز عبور را وارد کنید.','success');
-  const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;
-  if(data.session){const result=await verifyAdmin(data.session.user);if(result)await enterDashboard();}
+
+  // نشست قبلی بازیابی نمی‌شود؛ ورود فقط با فرم انجام خواهد شد.
+  const {error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+
  }catch(error){setStatus('loginStatus','خطا در آماده‌سازی اتصال: '+readableError(error),'error');}
 }
 async function verifyAdmin(user){
@@ -185,7 +197,7 @@ async function saveArtist(id){
  setStatus('globalStatus','تغییرات درخواست هنرمند ذخیره شد.','success');await loadArtists();await loadCounts();
 }
 
-/* مدیریت رسانه‌ها: فقط مسیرهای همین سه پوشه خوانده می‌شوند. */
+/* مدیریت رسانه‌ها */
 function formatBytes(bytes){if(!Number.isFinite(bytes))return '—';if(bytes<1024)return bytes+' بایت';if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' کیلوبایت';return (bytes/1024/1024).toFixed(2)+' مگابایت';}
 function cleanMediaName(name){return String(name||'').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,140)||'file';}
 function releaseMediaObjectUrls(){for(const url of mediaObjectUrls)URL.revokeObjectURL(url);mediaObjectUrls.clear();}
@@ -325,7 +337,7 @@ async function replaceRelations(table,key,id,values,extra={}){
 }
 async function saveMusicForm(form){
  const kind=form.dataset.musicForm,id=form.dataset.id||null;const val=n=>form.querySelector(`[name="${n}"]`)?.value?.trim()||null;const checked=n=>!!form.querySelector(`[name="${n}"]`)?.checked;const values=n=>{const el=form.querySelector(`[name="${n}"]`);return el?.multiple?[...el.selectedOptions].map(o=>o.value):[];};
- const payload={};let relationWork=[];
+ const payload={};
  if(kind==='artists'){
   Object.assign(payload,{name:val('name'),slug:val('slug'),artist_type:val('artist_type'),country:val('country'),biography:val('biography'),image_url:val('image_url'),is_published:checked('is_published'),updated_at:new Date().toISOString()});
  }else if(kind==='albums'){
