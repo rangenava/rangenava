@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -82,7 +83,7 @@ th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical
 
 <section id="panel-music" class="card tabPanel hidden">
 <h2>مدیریت موسیقی</h2>
-<div class="notice">در این بخش هنرمند، آلبوم و قطعه ثبت و ویرایش می‌شود. ژانرها و سازهای موجود از بانک اطلاعاتی خوانده می‌شوند. حذف دائمی رکوردهای اصلی فعال نیست؛ برای خارج‌کردن از سایت، انتشار را غیرفعال کنید. انتشار قطعه یا آلبوم فقط با وضعیت حقوقی مجاز و تأیید بررسی مدارک امکان‌پذیر است.</div>
+<div class="notice">در این بخش هنرمند، آلبوم و قطعه ثبت و ویرایش می‌شود. ژانرها و سازهای موجود از بانک اطلاعاتی خوانده می‌شوند. حذف دائمی رکوردهای اصلی فعال نیست؛ برای خارج‌کردن از سایت، انتشار را غیرفعال کنید. وضعیت حقوقی آثار به‌عنوان اطلاعات مدیریتی ذخیره می‌شود.</div>
 <div class="actions"><button type="button" data-music-section="artists">هنرمندان</button><button type="button" class="secondary" data-music-section="albums">آلبوم‌ها</button><button type="button" class="secondary" data-music-section="tracks">قطعه‌ها</button><button type="button" class="secondary" data-music-section="lookups">ژانرها و سازها</button></div>
 <div id="musicStatus" class="status">برای شروع، یکی از بخش‌ها را انتخاب کنید.</div>
 <div id="musicContent"></div>
@@ -129,9 +130,7 @@ async function init(){
   const config=getConfig();
   if(!window.supabase||!window.supabase.createClient){setStatus('loginStatus','کتابخانه Supabase بارگذاری نشده است. اتصال اینترنت یا دسترسی به CDN را بررسی کنید.','error');$('loginBtn').disabled=true;return;}
   if(!config){setStatus('loginStatus','فایل rangenava-config.js پیدا نشد یا تنظیمات آن ناقص است.','error');$('loginBtn').disabled=true;return;}
-  supabaseClient=window.supabase.createClient(config.url,config.key,{
-   auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}
-  });
+  supabaseClient=window.supabase.createClient(config.url,config.key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
   setStatus('loginStatus','اتصال اولیه آماده است. ایمیل و رمز عبور را وارد کنید.','success');
  }catch(error){setStatus('loginStatus','خطا در آماده‌سازی اتصال: '+readableError(error),'error');}
 }
@@ -281,7 +280,7 @@ function musicRecordList(rows,kind){
  return rows.map(r=>{
   const published=!!r.is_published;
   const toggleAllowed=kind==='artists'||published;
-  return `<article class="music-item"><div class="top"><strong>${escapeHTML(r.name||r.title||'بدون عنوان')}</strong><span class="badge">${published?'منتشرشده':'پیش‌نویس'}</span></div><div class="small">${escapeHTML(r.slug||'')}</div><div class="actions"><button type="button" data-music-edit="${kind}" data-id="${escapeHTML(r.id)}">ویرایش</button>${toggleAllowed?`<button type="button" class="secondary" data-music-toggle="${kind}" data-id="${escapeHTML(r.id)}" data-published="${published?'1':'0'}">${published?'لغو انتشار':'انتشار'}</button>`:''}</div>${!published&&['albums','tracks'].includes(kind)?'<p class="small">برای انتشار، وارد ویرایش شوید و تأیید حقوق نشر را انجام دهید.</p>':''}</article>`;
+  return `<article class="music-item"><div class="top"><strong>${escapeHTML(r.name||r.title||'بدون عنوان')}</strong><span class="badge">${published?'منتشرشده':'پیش‌نویس'}</span></div><div class="small">${escapeHTML(r.slug||'')}</div><div class="actions"><button type="button" data-music-edit="${kind}" data-id="${escapeHTML(r.id)}">ویرایش</button>${toggleAllowed?`<button type="button" class="secondary" data-music-toggle="${kind}" data-id="${escapeHTML(r.id)}" data-published="${published?'1':'0'}">${published?'لغو انتشار':'انتشار'}</button>`:''}</div>${!published&&['albums','tracks'].includes(kind)?'<p class="small">برای تغییر وضعیت انتشار، وارد فرم ویرایش شوید.</p>':''}</article>`;
  }).join('');
 }
 function musicForm(kind,row={}){
@@ -289,9 +288,9 @@ function musicForm(kind,row={}){
  if(kind==='artists'){
   html+=musicField('نام هنرمند','name',row.name)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicField('نوع هنرمند','artist_type',row.artist_type)+musicField('کشور','country',row.country)+musicTextarea('زندگی‌نامه','biography',row.biography)+musicField('مسیر تصویر در Storage','image_url',row.image_url)+musicSelect('سازهای مرتبط','instruments',musicState.instruments,'id','name',row._instrumentIds||[],true)+musicCheck('نمایش عمومی','is_published',!!row.is_published);
  }else if(kind==='albums'){
-  html+=musicField('عنوان آلبوم','title',row.title)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicField('تاریخ انتشار','release_date',row.release_date,'date')+musicField('مسیر تصویر جلد','cover_url',row.cover_url)+musicTextarea('توضیحات','description',row.description)+musicSelect('هنرمندان آلبوم','artists',musicState.artists,'id','name',row._artistIds||[],true)+musicField('نقش هنرمند در آلبوم','artist_role',row._artistRole||'main')+musicSelect('وضعیت حقوقی','rights_status',Object.entries(rightsLabels).map(([id,name])=>({id,name})), 'id','name',row.rights_status||'unknown')+musicCheck('مدارک مجوز/مالکیت بررسی شده است','rights_verified',false)+musicCheck('انتشار عمومی','is_published',!!row.is_published);
+  html+=musicField('عنوان آلبوم','title',row.title)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicField('تاریخ انتشار','release_date',row.release_date,'date')+musicField('مسیر تصویر جلد','cover_url',row.cover_url)+musicTextarea('توضیحات','description',row.description)+musicSelect('هنرمندان آلبوم','artists',musicState.artists,'id','name',row._artistIds||[],true)+musicField('نقش هنرمند در آلبوم','artist_role',row._artistRole||'main')+musicSelect('وضعیت حقوقی','rights_status',Object.entries(rightsLabels).map(([id,name])=>({id,name})), 'id','name',row.rights_status||'unknown')+musicCheck('انتشار عمومی','is_published',!!row.is_published);
  }else{
-  html+=musicField('عنوان قطعه','title',row.title)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicSelect('آلبوم','album_id',musicState.albums,'id','title',row.album_id||'')+musicField('شماره قطعه','track_number',row.track_number??'','number','min="1" step="1"')+musicField('مدت (ثانیه)','duration_seconds',row.duration_seconds??'','number','min="0" step="1"')+musicField('مسیر فایل صوتی در Storage','audio_url',row.audio_url)+musicField('مسیر تصویر جلد','cover_url',row.cover_url)+musicField('مسیر تصویر پس‌زمینه','background_url',row.background_url)+musicTextarea('توضیحات','description',row.description)+musicTextarea('متن ترانه','lyrics',row.lyrics)+musicSelect('هنرمندان قطعه','artists',musicState.artists,'id','name',row._artistIds||[],true)+musicField('نقش هنرمند','artist_role',row._artistRole||'main')+musicSelect('ژانرها','genres',musicState.genres,'id','name',row._genreIds||[],true)+musicSelect('سازها','instruments',musicState.instruments,'id','name',row._instrumentIds||[],true)+musicSelect('وضعیت حقوقی','rights_status',Object.entries(rightsLabels).map(([id,name])=>({id,name})), 'id','name',row.rights_status||'unknown')+musicCheck('مدارک مجوز/مالکیت بررسی شده است','rights_verified',false)+musicCheck('انتشار عمومی','is_published',!!row.is_published);
+  html+=musicField('عنوان قطعه','title',row.title)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicSelect('آلبوم','album_id',musicState.albums,'id','title',row.album_id||'')+musicField('شماره قطعه','track_number',row.track_number??'','number','min="1" step="1"')+musicField('مدت (ثانیه)','duration_seconds',row.duration_seconds??'','number','min="0" step="1"')+musicField('مسیر فایل صوتی در Storage','audio_url',row.audio_url)+musicField('مسیر تصویر جلد','cover_url',row.cover_url)+musicField('مسیر تصویر پس‌زمینه','background_url',row.background_url)+musicTextarea('توضیحات','description',row.description)+musicTextarea('متن ترانه','lyrics',row.lyrics)+musicSelect('هنرمندان قطعه','artists',musicState.artists,'id','name',row._artistIds||[],true)+musicField('نقش هنرمند','artist_role',row._artistRole||'main')+musicSelect('ژانرها','genres',musicState.genres,'id','name',row._genreIds||[],true)+musicSelect('سازها','instruments',musicState.instruments,'id','name',row._instrumentIds||[],true)+musicSelect('وضعیت حقوقی','rights_status',Object.entries(rightsLabels).map(([id,name])=>({id,name})), 'id','name',row.rights_status||'unknown')+musicCheck('انتشار عمومی','is_published',!!row.is_published);
  }
  html+='<div class="actions"><button type="submit">ذخیره</button><button type="button" class="secondary" data-music-cancel>پاک‌کردن فرم</button></div></form>';
  return html;
@@ -340,27 +339,19 @@ async function replaceRelations(table,key,id,values,extra={}){
   track_instruments:['track_id','instrument_id']
  }[table];
  if(!keyColumns)throw Error('نوع ارتباط پشتیبانی نمی‌شود: '+table);
-
  const {data:existing,error:readError}=await supabaseClient.from(table).select('*').eq(parentColumn,id);
  if(readError)throw readError;
-
  const desired=(values||[]).filter(Boolean).map(value=>({[parentColumn]:id,[key]:value,...extra}));
  const identity=row=>keyColumns.map(column=>String(row[column]??'')).join('|');
  const existingMap=new Map((existing||[]).map(row=>[identity(row),row]));
  const desiredMap=new Map(desired.map(row=>[identity(row),row]));
  const missing=[...desiredMap.entries()].filter(([key])=>!existingMap.has(key)).map(([,row])=>row);
  const obsolete=[...existingMap.entries()].filter(([key])=>!desiredMap.has(key)).map(([,row])=>row);
-
- if(missing.length){
-  const {error:insertError}=await supabaseClient.from(table).insert(missing);
-  if(insertError)throw insertError;
- }
-
+ if(missing.length){const {error:insertError}=await supabaseClient.from(table).insert(missing);if(insertError)throw insertError;}
  for(const row of obsolete){
   let query=supabaseClient.from(table).delete().eq(parentColumn,id);
   for(const column of keyColumns){if(column!==parentColumn)query=query.eq(column,row[column]);}
-  const {error:deleteError}=await query;
-  if(deleteError)throw deleteError;
+  const {error:deleteError}=await query;if(deleteError)throw deleteError;
  }
 }
 async function saveMusicForm(form){
@@ -369,16 +360,15 @@ async function saveMusicForm(form){
  const checked=n=>!!form.querySelector(`[name="${n}"]`)?.checked;
  const values=n=>{const el=form.querySelector(`[name="${n}"]`);return el?.multiple?[...el.selectedOptions].map(o=>o.value).filter(Boolean):[];};
  const payload={};
-
  if(kind==='artists'){
   Object.assign(payload,{name:val('name'),slug:val('slug'),artist_type:val('artist_type')||'musician',country:val('country'),biography:val('biography'),image_url:val('image_url'),is_published:checked('is_published'),updated_at:new Date().toISOString()});
  }else if(kind==='albums'){
   const rights=val('rights_status')||'unknown',publish=checked('is_published');
-  if(publish&&(!['licensed','public_domain'].includes(rights)||!checked('rights_verified')))throw Error('برای انتشار، وضعیت حقوقی باید «دارای مجوز» یا «مالکیت عمومی» باشد و تأیید بررسی مدارک را فعال کنید.');
+  if(publish&&!['licensed','public_domain'].includes(rights))throw Error('برای انتشار عمومی، وضعیت حقوقی باید «دارای مجوز» یا «مالکیت عمومی» باشد. پیش‌نویس را می‌توانید با وضعیت نامشخص ذخیره کنید.');
   Object.assign(payload,{title:val('title'),slug:val('slug'),release_date:val('release_date'),cover_url:val('cover_url'),description:val('description'),rights_status:rights,is_published:publish,updated_at:new Date().toISOString()});
  }else{
   const rights=val('rights_status')||'unknown',publish=checked('is_published');
-  if(publish&&(!['licensed','public_domain'].includes(rights)||!checked('rights_verified')))throw Error('برای انتشار، وضعیت حقوقی باید «دارای مجوز» یا «مالکیت عمومی» باشد و تأیید بررسی مدارک را فعال کنید.');
+  if(publish&&!['licensed','public_domain'].includes(rights))throw Error('برای انتشار عمومی، وضعیت حقوقی باید «دارای مجوز» یا «مالکیت عمومی» باشد. پیش‌نویس را می‌توانید با وضعیت نامشخص ذخیره کنید.');
   const num=n=>val(n)===null?null:Number(val(n));
   if(val('track_number')!==null&&(!Number.isInteger(num('track_number'))||num('track_number')<1))throw Error('شماره قطعه باید عدد صحیح بزرگ‌تر از صفر باشد.');
   if(val('duration_seconds')!==null&&(!Number.isInteger(num('duration_seconds'))||num('duration_seconds')<0))throw Error('مدت قطعه باید عدد صحیح و صفر یا بیشتر باشد.');
@@ -386,29 +376,20 @@ async function saveMusicForm(form){
  }
  if(!payload.name&&!payload.title)throw Error('نام یا عنوان را وارد کنید.');
  if(!payload.slug)throw Error('شناسه انگلیسی (slug) را وارد کنید.');
-
  const result=id
   ?await supabaseClient.from(kind).update(payload).eq('id',id).select('id').single()
   :await supabaseClient.from(kind).insert(payload).select('id').single();
  if(result.error)throw result.error;
  const savedId=result.data.id;
-
  try{
-  if(kind==='artists'){
-   await replaceRelations('artist_instruments','instrument_id',savedId,values('instruments'));
-  }
-  if(kind==='albums'){
-   await replaceRelations('album_artists','artist_id',savedId,values('artists'),{role:val('artist_role')||'main'});
-  }
+  if(kind==='artists')await replaceRelations('artist_instruments','instrument_id',savedId,values('instruments'));
+  if(kind==='albums')await replaceRelations('album_artists','artist_id',savedId,values('artists'),{role:val('artist_role')||'main'});
   if(kind==='tracks'){
    await replaceRelations('track_artists','artist_id',savedId,values('artists'),{role:val('artist_role')||'main'});
    await replaceRelations('track_genres','genre_id',savedId,values('genres'));
    await replaceRelations('track_instruments','instrument_id',savedId,values('instruments'));
   }
- }catch(error){
-  throw Error('رکورد اصلی ذخیره شد، اما به‌روزرسانی یکی از ارتباط‌ها کامل نشد. ارتباط‌های قبلی حذف نشده‌اند؛ دوباره فرم را ذخیره کنید. جزئیات: '+readableError(error));
- }
-
+ }catch(error){throw Error('رکورد اصلی ذخیره شد، اما به‌روزرسانی یکی از ارتباط‌ها کامل نشد. ارتباط‌های قبلی حذف نشده‌اند؛ دوباره فرم را ذخیره کنید. جزئیات: '+readableError(error));}
  musicStatus('اطلاعات با موفقیت ذخیره شد.','success');
  await loadMusicSection(kind);
 }
@@ -416,7 +397,7 @@ async function toggleMusicPublish(kind,id,published){
  try{
   const row=musicState[kind].find(x=>String(x.id)===String(id));if(!row)throw Error('رکورد پیدا نشد.');
   const next=!published;
-  if(next&&['albums','tracks'].includes(kind))throw Error('برای انتشار آلبوم یا قطعه، از فرم ویرایش استفاده کنید و تأیید حقوق نشر را انجام دهید.');
+  if(next&&['albums','tracks'].includes(kind))throw Error('برای تغییر وضعیت انتشار آلبوم یا قطعه، از فرم ویرایش استفاده کنید.');
   if(next&&!window.confirm('آیا از انتشار این هنرمند اطمینان دارید؟'))return;
   const {error}=await supabaseClient.from(kind).update({is_published:next,updated_at:new Date().toISOString()}).eq('id',id);
   if(error)throw error;
@@ -432,7 +413,7 @@ async function selectTab(tab){
  if(tab==='media'&&!loadedTabs.has(tab)&&!loadingTabs.has(tab)){loadingTabs.add(tab);await loadMediaList();loadedTabs.add(tab);loadingTabs.delete(tab);return;}
  if(tab==='music'){if(!loadedTabs.has(tab)){loadingTabs.add(tab);const ok=await loadMusicSection('artists');if(ok)loadedTabs.add('music');loadingTabs.delete('music');}return;}
  if(loadedTabs.has(tab)||loadingTabs.has(tab))return;
- loadingTabs.add(tab);try{if(tab==='artists')await loadArtists();else if(tab==='backup'){}else await loadGeneric(tab);loadedTabs.add(tab);}
+ loadingTabs.add(tab);try{if(tab==='artists')await loadArtists();else if(tab==='backup){}else await loadGeneric(tab);loadedTabs.add(tab);}
  catch(error){setStatus('globalStatus','خطا در بارگذاری بخش: '+readableError(error),'error');}finally{loadingTabs.delete(tab);}
 }
 async function refreshAll(){
