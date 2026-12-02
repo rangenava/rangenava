@@ -32,6 +32,14 @@ th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical
 .media-item img{max-width:100%;max-height:190px;object-fit:contain;display:block;margin:10px auto;border-radius:8px}
 .media-item audio{width:100%;margin:10px 0}.media-path{direction:ltr;text-align:left;overflow-wrap:anywhere;font-size:12px;background:#f8fafc;padding:8px;border-radius:7px}
 .music-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.music-form{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fff}.music-form input,.music-form select,.music-form textarea{width:100%}.music-form textarea{min-height:90px}.music-list{max-height:520px;overflow:auto}.music-item{border:1px solid var(--line);border-radius:9px;padding:10px;margin:8px 0}.music-item .actions{margin-top:8px}.multi{min-height:115px}.checkline{display:flex;align-items:center;gap:8px}.checkline input{width:auto}
+.media-picker{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.media-picker.open{display:flex}
+.media-picker-box{background:#fff;border-radius:14px;max-width:900px;width:100%;max-height:85vh;overflow:auto;padding:20px}
+.media-picker-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.media-picker-item{border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;background:#fff}
+.media-picker-item:hover{background:#f0f7f5;border-color:var(--brand)}
+.media-picker-item strong{display:block;font-size:13px;word-break:break-all;margin-bottom:4px}
+.custom-input{margin-top:6px}
 @media(max-width:600px){.wrap{padding:12px}.card{padding:15px}h1{font-size:21px}.metric strong{font-size:23px}}
 </style>
 </head>
@@ -94,6 +102,15 @@ th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical
 </section>
 </main></div>
 
+<div id="mediaPicker" class="media-picker">
+<div class="media-picker-box">
+<div class="top"><h3>انتخاب فایل از رسانه‌ها</h3><button type="button" class="secondary" id="mediaPickerClose">بستن</button></div>
+<div class="field"><label>پوشه</label><select id="mediaPickerFolder"><option value="audio">audio</option><option value="images">images</option><option value="covers">covers</option></select></div>
+<div id="mediaPickerStatus" class="status">در حال بارگذاری...</div>
+<div id="mediaPickerList" class="media-picker-list"></div>
+</div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./rangenava-config.js"></script>
 <script>
@@ -107,11 +124,34 @@ const $=id=>document.getElementById(id);
 let supabaseClient=null,currentAdmin=null,currentRole=null;
 const loadedTabs=new Set(),loadingTabs=new Set();
 const mediaObjectUrls=new Set();
+let mediaPickerTarget=null;
 const tableMap={artists:'artist_requests',ads:'ad_orders',messages:'contact_messages',views:'page_views',events:'analytics_events',activity:'admin_activity'};
 const statusLabels={new:'جدید',reviewing:'در حال بررسی',answered:'پاسخ داده شده',approved:'تأیید شده',rejected:'رد شده',closed:'بسته شده'};
 const allowedRoles={artists:['owner','artists'],ads:['owner','ads'],messages:['owner','support'],views:['owner'],events:['owner'],activity:['owner'],media:['owner','music','artists','content'],music:['owner','music','artists','content'],backup:['owner']};
 const mediaFolders=['audio','images','covers'];
 const allowedTypes=['audio/mpeg','audio/mp3','audio/wav','audio/x-wav','audio/flac','audio/x-flac','audio/mp4','audio/aac','audio/ogg','audio/webm','image/jpeg','image/png','image/webp'];
+
+/* لیست‌های کشویی: مقدار انگلیسی، نمایش فارسی */
+const LISTS={
+ artist_type:[
+  {v:'singer',l:'خواننده'},{v:'musician',l:'نوازنده'},{v:'composer',l:'آهنگساز'},
+  {v:'lyricist',l:'ترانه‌سرا'},{v:'arranger',l:'تنظیم‌کننده'},{v:'band',l:'گروه/بند'},
+  {v:'dj',l:'دی‌جی'},{v:'producer',l:'تهیه‌کننده'},{v:'narrator',l:'گوینده'},
+  {v:'other',l:'سایر'}
+ ],
+ country:[
+  {v:'iran',l:'ایران'},{v:'afghanistan',l:'افغانستان'},{v:'tajikistan',l:'تاجیکستان'},
+  {v:'turkey',l:'ترکیه'},{v:'azerbaijan',l:'آذربایجان'},{v:'armenia',l:'ارمنستان'},
+  {v:'iraq',l:'عراق'},{v:'pakistan',l:'پاکستان'},{v:'india',l:'هند'},
+  {v:'usa',l:'آمریکا'},{v:'uk',l:'انگلیس'},{v:'germany',l:'آلمان'},
+  {v:'france',l:'فرانسه'},{v:'canada',l:'کانادا'},{v:'australia',l:'استرالیا'},
+  {v:'other',l:'سایر'}
+ ],
+ artist_role:[
+  {v:'main',l:'اصلی'},{v:'feat',l:'مهمان'},{v:'collab',l:'همکار'},{v:'other',l:'سایر'}
+ ]
+};
+function listLabel(key,value){if(!value)return '—';const item=LISTS[key]?.find(x=>x.v===value);return item?item.l:value;}
 
 function setStatus(id,message,type){const el=$(id);if(!el)return;el.textContent=message;el.className='status'+(type?' '+type:'');}
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -253,6 +293,41 @@ function selectFileForReplacement(path){
  input.click();
 }
 
+/* پنجره انتخاب فایل از رسانه‌ها */
+async function openMediaPicker(targetInputId){
+ mediaPickerTarget=targetInputId;
+ $('mediaPicker').classList.add('open');
+ $('mediaPickerStatus').textContent='در حال بارگذاری...';
+ $('mediaPickerList').innerHTML='';
+ await refreshMediaPicker();
+}
+async function refreshMediaPicker(){
+ const folder=$('mediaPickerFolder').value;
+ const list=$('mediaPickerList');list.innerHTML='';
+ try{
+  const {data,error}=await supabaseClient.storage.from('rangenava-media').list(folder,{limit:100,sortBy:{column:'name',order:'desc'}});
+  if(error)throw error;
+  const files=(data||[]).filter(f=>f.name);
+  if(!files.length){$('mediaPickerStatus').textContent='فایلی در این پوشه نیست.';return;}
+  $('mediaPickerStatus').textContent=files.length+' فایل پیدا شد. یکی را انتخاب کنید.';
+  list.innerHTML=files.map(f=>{
+   const path=folder+'/'+f.name;
+   return `<div class="media-picker-item" data-pick-path="${escapeHTML(path)}"><strong>${escapeHTML(f.name)}</strong><span class="small">${formatBytes(Number(f.metadata?.size))}</span></div>`;
+  }).join('');
+ }catch(error){$('mediaPickerStatus').textContent='خطا: '+readableError(error);}
+}
+function closeMediaPicker(){
+ $('mediaPicker').classList.remove('open');
+ mediaPickerTarget=null;
+}
+function pickMedia(path){
+ if(mediaPickerTarget){
+  const input=$(mediaPickerTarget);
+  if(input){input.value=path;input.dispatchEvent(new Event('change',{bubbles:true}));}
+ }
+ closeMediaPicker();
+}
+
 /* مدیریت بانک موسیقی */
 const musicState={section:'artists',artists:[],albums:[],tracks:[],genres:[],instruments:[]};
 const musicLabels={artists:'هنرمندان',albums:'آلبوم‌ها',tracks:'قطعه‌ها',lookups:'ژانرها و سازها'};
@@ -270,6 +345,18 @@ async function loadMusicData(){
  ]);
  Object.assign(musicState,{artists,albums,tracks,genres,instruments});
 }
+
+/* فیلد کشویی با گزینه سایر */
+function musicListSelect(label,name,listKey,currentValue){
+ const items=LISTS[listKey]||[];
+ const isCustom=currentValue&&!items.some(x=>x.v===currentValue);
+ const selectValue=isCustom?'other':(currentValue||'');
+ return `<div class="field"><label for="mf-${name}">${label}</label><select id="mf-${name}" name="${name}" data-list-key="${listKey}">${items.map(x=>`<option value="${x.v}" ${selectValue===x.v?'selected':''}>${x.l}</option>`).join('')}</select><input type="text" class="custom-input ${isCustom?'':'hidden'}" id="mf-${name}-custom" data-custom-for="${name}" placeholder="مقدار دلخواه را بنویسید" value="${isCustom?escapeHTML(currentValue):''}"></div>`;
+}
+function musicMediaField(label,name,value=''){
+ return `<div class="field"><label for="mf-${name}">${label}</label><div style="display:flex;gap:8px"><input id="mf-${name}" name="${name}" type="text" value="${escapeHTML(value??'')}" style="flex:1"><button type="button" class="secondary" data-media-pick="${name}">انتخاب از رسانه‌ها</button></div></div>`;
+}
+
 function musicField(label,name,value='',type='text',extra=''){return `<div class="field"><label for="mf-${name}">${label}</label><input id="mf-${name}" name="${name}" type="${type}" value="${escapeHTML(value??'')}" ${extra}></div>`;}
 function musicTextarea(label,name,value=''){return `<div class="field"><label for="mf-${name}">${label}</label><textarea id="mf-${name}" name="${name}">${escapeHTML(value??'')}</textarea></div>`;}
 function musicSelect(label,name,rows,valueKey,labelKey,selected='',multiple=false){return `<div class="field"><label for="mf-${name}">${label}</label><select id="mf-${name}" name="${name}" ${multiple?'multiple class="multi"':''}>${multiple?'': '<option value="">— انتخاب کنید —</option>'}${musicOptions(rows,valueKey,labelKey,multiple?(selected||[]):(selected?[selected]:[]))}</select>${multiple?'<div class="small">برای انتخاب چند مورد، در موبایل روی موارد دلخواه بزنید.</div>':''}</div>`;}
@@ -285,11 +372,11 @@ function musicRecordList(rows,kind){
 function musicForm(kind,row={}){
  const editing=!!row.id, prefix=kind==='artists'?'هنرمند':kind==='albums'?'آلبوم':'قطعه';let html=`<form class="music-form" data-music-form="${kind}" data-id="${escapeHTML(row.id||'')}"><h3>${editing?'ویرایش':'ثبت'} ${prefix}</h3>`;
  if(kind==='artists'){
-  html+=musicField('نام هنرمند','name',row.name)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicField('نوع هنرمند','artist_type',row.artist_type)+musicField('کشور','country',row.country)+musicTextarea('زندگی‌نامه','biography',row.biography)+musicField('مسیر تصویر در Storage','image_url',row.image_url)+musicSelect('سازهای مرتبط','instruments',musicState.instruments,'id','name',row._instrumentIds||[],true)+musicCheck('نمایش عمومی','is_published',!!row.is_published);
+  html+=musicField('نام هنرمند','name',row.name)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicListSelect('نوع هنرمند','artist_type','artist_type',row.artist_type)+musicListSelect('کشور','country','country',row.country)+musicTextarea('زندگی‌نامه','biography',row.biography)+musicMediaField('مسیر تصویر در Storage','image_url',row.image_url)+musicSelect('سازهای مرتبط','instruments',musicState.instruments,'id','name',row._instrumentIds||[],true)+musicCheck('نمایش عمومی','is_published',!!row.is_published);
  }else if(kind==='albums'){
-  html+=musicField('عنوان آلبوم','title',row.title)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicField('تاریخ انتشار','release_date',row.release_date,'date')+musicField('مسیر تصویر جلد','cover_url',row.cover_url)+musicTextarea('توضیحات','description',row.description)+musicSelect('هنرمندان آلبوم','artists',musicState.artists,'id','name',row._artistIds||[],true)+musicField('نقش هنرمند در آلبوم','artist_role',row._artistRole||'main')+musicSelect('وضعیت حقوقی','rights_status',Object.entries(rightsLabels).map(([id,name])=>({id,name})), 'id','name',row.rights_status||'unknown')+musicCheck('انتشار عمومی','is_published',!!row.is_published);
+  html+=musicField('عنوان آلبوم','title',row.title)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicField('تاریخ انتشار','release_date',row.release_date,'date')+musicMediaField('مسیر تصویر جلد','cover_url',row.cover_url)+musicTextarea('توضیحات','description',row.description)+musicSelect('هنرمندان آلبوم','artists',musicState.artists,'id','name',row._artistIds||[],true)+musicListSelect('نقش هنرمند در آلبوم','artist_role','artist_role',row._artistRole||'main')+musicSelect('وضعیت حقوقی','rights_status',Object.entries(rightsLabels).map(([id,name])=>({id,name})), 'id','name',row.rights_status||'unknown')+musicCheck('انتشار عمومی','is_published',!!row.is_published);
  }else{
-  html+=musicField('عنوان قطعه','title',row.title)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicSelect('آلبوم','album_id',musicState.albums,'id','title',row.album_id||'')+musicField('شماره قطعه','track_number',row.track_number??'','number','min="1" step="1"')+musicField('مدت (ثانیه)','duration_seconds',row.duration_seconds??'','number','min="0" step="1"')+musicField('مسیر فایل صوتی در Storage','audio_url',row.audio_url)+musicField('مسیر تصویر جلد','cover_url',row.cover_url)+musicField('مسیر تصویر پس‌زمینه','background_url',row.background_url)+musicTextarea('توضیحات','description',row.description)+musicTextarea('متن ترانه','lyrics',row.lyrics)+musicSelect('هنرمندان قطعه','artists',musicState.artists,'id','name',row._artistIds||[],true)+musicField('نقش هنرمند','artist_role',row._artistRole||'main')+musicSelect('ژانرها','genres',musicState.genres,'id','name',row._genreIds||[],true)+musicSelect('سازها','instruments',musicState.instruments,'id','name',row._instrumentIds||[],true)+musicSelect('وضعیت حقوقی','rights_status',Object.entries(rightsLabels).map(([id,name])=>({id,name})), 'id','name',row.rights_status||'unknown')+musicCheck('انتشار عمومی','is_published',!!row.is_published);
+  html+=musicField('عنوان قطعه','title',row.title)+musicField('شناسه انگلیسی (slug)','slug',row.slug)+musicSelect('آلبوم','album_id',musicState.albums,'id','title',row.album_id||'')+musicField('شماره قطعه','track_number',row.track_number??'','number','min="1" step="1"')+musicField('مدت (ثانیه)','duration_seconds',row.duration_seconds??'','number','min="0" step="1"')+musicMediaField('مسیر فایل صوتی در Storage','audio_url',row.audio_url)+musicMediaField('مسیر تصویر جلد','cover_url',row.cover_url)+musicMediaField('مسیر تصویر پس‌زمینه','background_url',row.background_url)+musicTextarea('توضیحات','description',row.description)+musicTextarea('متن ترانه','lyrics',row.lyrics)+musicSelect('هنرمندان قطعه','artists',musicState.artists,'id','name',row._artistIds||[],true)+musicListSelect('نقش هنرمند','artist_role','artist_role',row._artistRole||'main')+musicSelect('ژانرها','genres',musicState.genres,'id','name',row._genreIds||[],true)+musicSelect('سازها','instruments',musicState.instruments,'id','name',row._instrumentIds||[],true)+musicSelect('وضعیت حقوقی','rights_status',Object.entries(rightsLabels).map(([id,name])=>({id,name})), 'id','name',row.rights_status||'unknown')+musicCheck('انتشار عمومی','is_published',!!row.is_published);
  }
  html+='<div class="actions"><button type="submit">ذخیره</button><button type="button" class="secondary" data-music-cancel>پاک‌کردن فرم</button></div></form>';
  return html;
@@ -331,7 +418,6 @@ async function loadMusicEdit(kind,id){
  }catch(error){musicStatus('دریافت اطلاعات برای ویرایش ناموفق بود: '+readableError(error),'error');}
 }
 
-/* ابتدا ارتباط‌های جدید ثبت می‌شوند؛ سپس ارتباط‌های قدیمیِ اضافی حذف می‌شوند. */
 async function replaceRelations(table,key,id,values,extra={}){
  const parentColumn=table==='artist_instruments'?'artist_id':table==='album_artists'?'album_id':'track_id';
  const keyColumns={
@@ -357,6 +443,15 @@ async function replaceRelations(table,key,id,values,extra={}){
   const {error:deleteError}=await query;if(deleteError)throw deleteError;
  }
 }
+function getListValue(form,name){
+ const select=form.querySelector(`[name="${name}"]`);
+ if(!select)return null;
+ if(select.value==='other'){
+  const custom=form.querySelector(`[data-custom-for="${name}"]`);
+  return custom&&custom.value.trim()?custom.value.trim():'other';
+ }
+ return select.value||null;
+}
 async function saveMusicForm(form){
  const kind=form.dataset.musicForm,id=form.dataset.id||null;
  const val=n=>form.querySelector(`[name="${n}"]`)?.value?.trim()||null;
@@ -364,7 +459,7 @@ async function saveMusicForm(form){
  const values=n=>{const el=form.querySelector(`[name="${n}"]`);return el?.multiple?[...el.selectedOptions].map(o=>o.value).filter(Boolean):[];};
  const payload={};
  if(kind==='artists'){
-  Object.assign(payload,{name:val('name'),slug:val('slug'),artist_type:val('artist_type')||'musician',country:val('country'),biography:val('biography'),image_url:val('image_url'),is_published:checked('is_published'),updated_at:new Date().toISOString()});
+  Object.assign(payload,{name:val('name'),slug:val('slug'),artist_type:getListValue(form,'artist_type')||'musician',country:getListValue(form,'country'),biography:val('biography'),image_url:val('image_url'),is_published:checked('is_published'),updated_at:new Date().toISOString()});
  }else if(kind==='albums'){
   const rights=val('rights_status')||'unknown',publish=checked('is_published');
   if(publish&&!['licensed','public_domain'].includes(rights))throw Error('برای انتشار عمومی، وضعیت حقوقی باید «دارای مجوز» یا «مالکیت عمومی» باشد. پیش‌نویس را می‌توانید با وضعیت نامشخص ذخیره کنید.');
@@ -384,11 +479,12 @@ async function saveMusicForm(form){
   :await supabaseClient.from(kind).insert(payload).select('id').single();
  if(result.error)throw result.error;
  const savedId=result.data.id;
+ const roleValue=kind==='albums'||kind==='tracks'?(getListValue(form,'artist_role')||'main'):'main';
  try{
   if(kind==='artists')await replaceRelations('artist_instruments','instrument_id',savedId,values('instruments'));
-  if(kind==='albums')await replaceRelations('album_artists','artist_id',savedId,values('artists'),{role:val('artist_role')||'main'});
+  if(kind==='albums')await replaceRelations('album_artists','artist_id',savedId,values('artists'),{role:roleValue});
   if(kind==='tracks'){
-   await replaceRelations('track_artists','artist_id',savedId,values('artists'),{role:val('artist_role')||'main'});
+   await replaceRelations('track_artists','artist_id',savedId,values('artists'),{role:roleValue});
    await replaceRelations('track_genres','genre_id',savedId,values('genres'));
    await replaceRelations('track_instruments','instrument_id',savedId,values('instruments'));
   }
@@ -439,6 +535,18 @@ document.addEventListener('click',event=>{
  const linkButton=event.target.closest('[data-media-link]');if(linkButton)showMediaLink(linkButton.dataset.mediaLink);
  const deleteButton=event.target.closest('[data-media-delete]');if(deleteButton)deleteStoredMedia(deleteButton.dataset.mediaDelete);
  const replaceButton=event.target.closest('[data-media-replace]');if(replaceButton)selectFileForReplacement(replaceButton.dataset.mediaReplace);
+ const pickButton=event.target.closest('[data-media-pick]');if(pickButton)openMediaPicker('mf-'+pickButton.dataset.mediaPick);
+ const pickItem=event.target.closest('[data-pick-path]');if(pickItem)pickMedia(pickItem.dataset.pickPath);
+});
+$('mediaPickerClose').addEventListener('click',closeMediaPicker);
+$('mediaPickerFolder').addEventListener('change',refreshMediaPicker);
+$('mediaPicker').addEventListener('click',event=>{if(event.target===$('mediaPicker'))closeMediaPicker();});
+document.addEventListener('change',event=>{
+ const select=event.target.closest('select[data-list-key]');
+ if(select){
+  const name=select.name,custom=document.querySelector(`[data-custom-for="${name}"]`);
+  if(custom)custom.classList.toggle('hidden',select.value!=='other');
+ }
 });
 $('refreshBtn').addEventListener('click',refreshAll);
 $('logoutBtn').addEventListener('click',logout);
