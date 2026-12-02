@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -319,10 +318,14 @@ async function loadMusicEdit(kind,id){
  try{
   const {data,error}=await supabaseClient.from(kind).select('*').eq('id',id).single();if(error)throw error;const row=data;
   if(kind==='artists')row._instrumentIds=await relatedIds('artist_instruments','instrument_id',id);
-  if(kind==='albums'){const {data:rels,error:re}=await supabaseClient.from('album_artists').select('artist_id,role').eq('album_id',id);if(re)throw re;row._artistIds=(rels||[]).map(x=>x.artist_id);row._artistRole=rels?.[0]?.role||'main';}
+  if(kind==='albums'){const {data:rels,error:re}=await supabaseClient.from('album_artists').select('artist_id,role').eq('album_id',id);if(re)throw re;row._artistIds=(rels||[]).map(x=>x.artist_id);row._artistRole=(rels&&rels[0]&&rels[0].role)||'main';}
   if(kind==='tracks'){
    const [ar,gr,ir]=await Promise.all([supabaseClient.from('track_artists').select('artist_id,role').eq('track_id',id),supabaseClient.from('track_genres').select('genre_id').eq('track_id',id),supabaseClient.from('track_instruments').select('instrument_id').eq('track_id',id)]);
-   if(ar.error)throw ar.error;if(gr.error)throw gr.error;if(ir.error)throw ir.error;row._artistIds=(ar.data||[]).map(x=>x.artist_id);row._artistRole=ar.data?.[0]?.role||'main';row._genreIds=(gr.data||[]).map(x=>x.genre_id);row._instrumentIds=(ir.data||[]).map(x=>x.instrument_id);
+   if(ar.error)throw ar.error;if(gr.error)throw gr.error;if(ir.error)throw ir.error;
+   row._artistIds=(ar.data||[]).map(x=>x.artist_id);
+   row._artistRole=(ar.data&&ar.data[0]&&ar.data[0].role)||'main';
+   row._genreIds=(gr.data||[]).map(x=>x.genre_id);
+   row._instrumentIds=(ir.data||[]).map(x=>x.instrument_id);
   }
   $('musicEditor').innerHTML=musicForm(kind,row);
  }catch(error){musicStatus('دریافت اطلاعات برای ویرایش ناموفق بود: '+readableError(error),'error');}
@@ -411,9 +414,9 @@ async function selectTab(tab){
  document.querySelectorAll('[data-tab]').forEach(button=>button.classList.toggle('active',button.dataset.tab===tab));
  document.querySelectorAll('.tabPanel').forEach(panel=>panel.classList.toggle('hidden',panel.id!=='panel-'+tab));
  if(tab==='media'&&!loadedTabs.has(tab)&&!loadingTabs.has(tab)){loadingTabs.add(tab);await loadMediaList();loadedTabs.add(tab);loadingTabs.delete(tab);return;}
- if(tab==='music'){if(!loadedTabs.has(tab)){loadingTabs.add(tab);const ok=await loadMusicSection('artists');if(ok)loadedTabs.add('music');loadingTabs.delete('music');}return;}
+ if(tab==='music'){if(!loadedTabs.has(tab)&&!loadingTabs.has(tab)){loadingTabs.add(tab);const ok=await loadMusicSection('artists');if(ok)loadedTabs.add(tab);loadingTabs.delete(tab);}return;}
  if(loadedTabs.has(tab)||loadingTabs.has(tab))return;
- loadingTabs.add(tab);try{if(tab==='artists')await loadArtists();else if(tab==='backup){}else await loadGeneric(tab);loadedTabs.add(tab);}
+ loadingTabs.add(tab);try{if(tab==='artists')await loadArtists();else if(tab==='backup'){}else await loadGeneric(tab);loadedTabs.add(tab);}
  catch(error){setStatus('globalStatus','خطا در بارگذاری بخش: '+readableError(error),'error');}finally{loadingTabs.delete(tab);}
 }
 async function refreshAll(){
