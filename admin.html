@@ -83,7 +83,7 @@ th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical
 <section id="panel-media" class="card tabPanel hidden">
 <h2>مدیریت رسانه‌ها</h2><p>فایل‌ها در مخزن خصوصی rangenava-media ذخیره می‌شوند.</p>
 <div class="notice">فهرست‌کردن، ساخت لینک موقت و حذف فایل‌ها فقط با مجوز Storage حساب مدیر انجام می‌شود. لینک‌های ساخته‌شده موقت‌اند و پس از یک ساعت منقضی می‌شوند. جایگزینی، فایل جدیدی با نام تازه بارگذاری می‌کند تا فایل قبلی ناخواسته از بین نرود.</div>
-<div class="field"><label for="mediaFile">انتخاب فایل صوتی یا تصویری</label><input id="mediaFile" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/flac,audio/x-flac,audio/mp4,audio/aac,audio/ogg,audio/webm,image/jpeg,image/png,image/webp"></div>
+<div class="field"><label for="mediaFile">انتخاب فایل صوتی یا تصویری</label><input id="mediaFile" type="file" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.webm,.jpg,.jpeg,.png,.webp,audio/*,image/*"></div>
 <div class="field"><label for="mediaFolder">پوشه ذخیره‌سازی</label><select id="mediaFolder"><option value="audio">audio</option><option value="images">images</option><option value="covers">covers</option></select></div>
 <div class="actions"><button id="uploadMediaBtn" type="button">بارگذاری فایل</button><button id="refreshMediaBtn" class="secondary" type="button">به‌روزرسانی فهرست رسانه‌ها</button></div>
 <div id="mediaStatus" class="status">آماده بارگذاری.</div><div id="mediaPreview"></div>
@@ -114,7 +114,7 @@ th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical
 </div>
 </div>
 
-<input type="file" id="hiddenFileInput" style="display:none" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/flac,audio/x-flac,audio/mp4,audio/aac,audio/ogg,audio/webm,image/jpeg,image/png,image/webp">
+<input type="file" id="hiddenFileInput" style="display:none" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.webm,.jpg,.jpeg,.png,.webp,audio/*,image/*">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./rangenava-config.js"></script>
@@ -168,14 +168,52 @@ function checkRole(tab){return (allowedRoles[tab]||['owner']).includes(currentRo
 function applyRoleVisibility(){document.querySelectorAll('[data-tab]').forEach(button=>button.classList.toggle('hidden',!checkRole(button.dataset.tab)));}
 
 async function init(){
- try{
-  setStatus('loginStatus','در حال بررسی فایل‌های اتصال...');
-  const config=getConfig();
-  if(!window.supabase||!window.supabase.createClient){setStatus('loginStatus','کتابخانه Supabase بارگذاری نشده است. اتصال اینترنت یا دسترسی به CDN را بررسی کنید.','error');$('loginBtn').disabled=true;return;}
-  if(!config){setStatus('loginStatus','فایل rangenava-config.js پیدا نشد یا تنظیمات آن ناقص است.','error');$('loginBtn').disabled=true;return;}
-  supabaseClient=window.supabase.createClient(config.url,config.key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
-  setStatus('loginStatus','اتصال اولیه آماده است. ایمیل و رمز عبور را وارد کنید.','success');
- }catch(error){setStatus('loginStatus','خطا در آماده‌سازی اتصال: '+readableError(error),'error');}
+  try{
+    setStatus('loginStatus','در حال بررسی اتصال...');
+    const config=getConfig();
+
+    if(!window.supabase || !window.supabase.createClient){
+      setStatus('loginStatus','کتابخانه Supabase بارگذاری نشده است.','error');
+      $('loginBtn').disabled=true;
+      return;
+    }
+
+    if(!config){
+      setStatus('loginStatus','فایل rangenava-config.js یا تنظیمات آن ناقص است.','error');
+      $('loginBtn').disabled=true;
+      return;
+    }
+
+    supabaseClient=window.supabase.createClient(
+      config.url,
+      config.key,
+      {
+        auth:{
+          persistSession:true,
+          autoRefreshToken:true,
+          detectSessionInUrl:false
+        }
+      }
+    );
+
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+
+    if(data.session?.user){
+      setStatus('loginStatus','در حال بررسی دسترسی مدیر...');
+      const verified=await verifyAdmin(data.session.user);
+
+      if(verified){
+        await enterDashboard();
+      }
+      return;
+    }
+
+    setStatus('loginStatus','اتصال آماده است. ایمیل و رمز عبور را وارد کنید.','success');
+
+  }catch(error){
+    setStatus('loginStatus','خطا در اتصال: '+readableError(error),'error');
+  }
 }
 async function verifyAdmin(user){
  const {data,error}=await supabaseClient.from('admin_users').select('user_id,role,is_active,display_name').eq('user_id',user.id).eq('is_active',true).maybeSingle();
@@ -230,6 +268,42 @@ async function saveArtist(id){
 function formatBytes(bytes){if(!Number.isFinite(bytes))return '—';if(bytes<1024)return bytes+' بایت';if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' کیلوبایت';return (bytes/1024/1024).toFixed(2)+' مگابایت';}
 function cleanMediaName(name){return String(name||'').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,140)||'file';}
 function releaseMediaObjectUrls(){for(const url of mediaObjectUrls)URL.revokeObjectURL(url);mediaObjectUrls.clear();}
+
+function isAllowedFile(file,folder){
+  if(!file) return false;
+
+  const name=String(file.name||'').toLowerCase();
+  const ext=name.includes('.') ? name.split('.').pop() : '';
+
+  const audioExtensions=['mp3','wav','flac','m4a','aac','ogg','webm'];
+  const imageExtensions=['jpg','jpeg','png','webp'];
+
+  if(folder==='audio') return audioExtensions.includes(ext);
+  if(folder==='images'||folder==='covers') return imageExtensions.includes(ext);
+
+  return audioExtensions.includes(ext)||imageExtensions.includes(ext);
+}
+
+function getFileContentType(file){
+  const ext=String(file.name||'').toLowerCase().split('.').pop();
+
+  const types={
+    mp3:'audio/mpeg',
+    wav:'audio/wav',
+    flac:'audio/flac',
+    m4a:'audio/mp4',
+    aac:'audio/aac',
+    ogg:'audio/ogg',
+    webm:'audio/webm',
+    jpg:'image/jpeg',
+    jpeg:'image/jpeg',
+    png:'image/png',
+    webp:'image/webp'
+  };
+
+  return types[ext]||file.type||'application/octet-stream';
+}
+
 async function loadMediaList(){
  if(!checkRole('media')){setStatus('mediaStatus','اجازه مشاهده رسانه‌ها را ندارید.','error');return;}
  const target=$('mediaList');target.innerHTML='<p>در حال دریافت فهرست فایل‌ها...</p>';
@@ -276,16 +350,33 @@ async function deleteStoredMedia(path){
 async function uploadMedia(replacePath=null){
  if(!checkRole('media')){setStatus('mediaStatus','اجازه بارگذاری رسانه ندارید.','error');return;}
  const file=$('mediaFile').files[0];if(!file){setStatus('mediaStatus','ابتدا یک فایل انتخاب کنید.','error');return;}
- if(!allowedTypes.includes(file.type)){setStatus('mediaStatus','نوع فایل انتخاب‌شده مجاز نیست.','error');return;}
  if(file.size>100*1024*1024){setStatus('mediaStatus','حجم فایل نباید بیشتر از ۱۰۰ مگابایت باشد.','error');return;}
- const folder=replacePath?replacePath.split('/')[0]:$('mediaFolder').value;
+ const folder=replacePath ? replacePath.split('/')[0] : $('mediaFolder').value;
+
+ if(!isAllowedFile(file,folder)){
+   setStatus('mediaStatus','فرمت فایل انتخاب‌شده برای این پوشه مجاز نیست.','error');
+   return;
+ }
+
  const safeName=cleanMediaName(file.name),path=folder+'/'+Date.now()+'-'+safeName;
  const button=$('uploadMediaBtn');button.disabled=true;button.textContent='در حال بارگذاری...';
  try{
-  const {data,error}=await supabaseClient.storage.from('rangenava-media').upload(path,file,{cacheControl:'3600',upsert:false});if(error)throw error;
+  const {data,error}=await supabaseClient.storage.from('rangenava-media').upload(path,file,{
+   cacheControl:'3600',
+   upsert:false,
+   contentType:getFileContentType(file)
+  });if(error)throw error;
   setStatus('mediaStatus','فایل با موفقیت بارگذاری شد. مسیر فایل جدید: '+data.path+(replacePath?'\nفایل قبلی حذف نشده است؛ پس از بررسی نسخه جدید، در صورت اطمینان آن را جداگانه حذف کنید.':''),'success');
   const preview=$('mediaPreview'),objectUrl=URL.createObjectURL(file);mediaObjectUrls.add(objectUrl);
-  preview.innerHTML=file.type.startsWith('image/')?'<img class="media-preview" src="'+objectUrl+'" alt="پیش‌نمایش فایل تازه">':file.type.startsWith('audio/')?'<audio class="media-audio" controls src="'+objectUrl+'"></audio>':'';
+  const ext=String(file.name||'').toLowerCase().split('.').pop();
+  const isImage=['jpg','jpeg','png','webp'].includes(ext);
+  const isAudio=['mp3','wav','flac','m4a','aac','ogg','webm'].includes(ext);
+
+  preview.innerHTML=isImage
+    ? '<img class="media-preview" src="'+objectUrl+'" alt="پیش‌نمایش فایل تازه">'
+    : isAudio
+      ? '<audio class="media-audio" controls src="'+objectUrl+'"></audio>'
+      : '';
   $('mediaFile').value='';await loadMediaList();
  }catch(error){setStatus('mediaStatus','بارگذاری انجام نشد: '+readableError(error),'error');}
  finally{button.disabled=false;button.textContent='بارگذاری فایل';}
@@ -338,7 +429,13 @@ function pickFromDevice(inputId,folder){
  input.onchange=async()=>{
   if(!input.files||!input.files[0])return;
   const file=input.files[0];
-  if(!allowedTypes.includes(file.type)){alert('نوع فایل مجاز نیست.');input.value='';return;}
+
+  if(!isAllowedFile(file,folder)){
+    alert('فرمت فایل انتخاب‌شده برای پوشه «'+folder+'» مجاز نیست.');
+    input.value='';
+    return;
+  }
+
   if(file.size>100*1024*1024){alert('حجم فایل بیش از ۱۰۰ مگابایت است.');input.value='';return;}
   const safeName=cleanMediaName(file.name);
   const path=folder+'/'+Date.now()+'-'+safeName;
@@ -347,7 +444,11 @@ function pickFromDevice(inputId,folder){
   const button=parentField?.querySelector('[data-device-upload]');
   if(button){button.disabled=true;button.textContent='در حال آپلود...';}
   try{
-   const {data,error}=await supabaseClient.storage.from('rangenava-media').upload(path,file,{cacheControl:'3600',upsert:false});
+   const {data,error}=await supabaseClient.storage.from('rangenava-media').upload(path,file,{
+    cacheControl:'3600',
+    upsert:false,
+    contentType:getFileContentType(file)
+   });
    if(error)throw error;
    if(targetInput){targetInput.value=data.path;targetInput.dispatchEvent(new Event('change',{bubbles:true}));updateFieldPreview(inputId,data.path);}
   }catch(error){alert('آپلود ناموفق بود: '+readableError(error));}
@@ -513,8 +614,29 @@ async function saveMusicForm(form){
   if(publish&&!['licensed','public_domain'].includes(rights))throw Error('برای انتشار عمومی، وضعیت حقوقی باید «دارای مجوز» یا «مالکیت عمومی» باشد. پیش‌نویس را می‌توانید با وضعیت نامشخص ذخیره کنید.');
   Object.assign(payload,{title:val('title'),slug:val('slug'),release_date:val('release_date'),cover_url:val('cover_url'),description:val('description'),rights_status:rights,is_published:publish,updated_at:new Date().toISOString()});
  }else{
-  const rights=val('rights_status')||'unknown',publish=checked('is_published');
-  if(publish&&!['licensed','public_domain'].includes(rights))throw Error('برای انتشار عمومی، وضعیت حقوقی باید «دارای مجوز» یا «مالکیت عمومی» باشد. پیش‌نویس را می‌توانید با وضعیت نامشخص ذخیره کنید.');
+  const rights=val('rights_status')||'unknown';
+  const publish=checked('is_published');
+  const audioPath=val('audio_url');
+
+  if(publish && !audioPath){
+    throw new Error('برای انتشار قطعه ابتدا فایل صوتی را آپلود یا انتخاب کنید.');
+  }
+
+  if(publish && !['licensed','public_domain'].includes(rights)){
+    throw new Error('برای انتشار عمومی باید وضعیت حقوقی قطعه مشخص باشد.');
+  }
+
+  if(publish){
+    const confirmed=window.confirm(
+      'آیا مجوز انتشار عمومی همین فایل صوتی را بررسی کرده‌اید؟\n\n' +
+      'فقط در صورت داشتن مجوز معتبر یا اطمینان مستند از مالکیت عمومی، انتشار را تأیید کنید.'
+    );
+
+    if(!confirmed){
+      throw new Error('انتشار لغو شد. می‌توانید قطعه را به‌صورت پیش‌نویس ذخیره کنید.');
+    }
+  }
+
   const num=n=>val(n)===null?null:Number(val(n));
   if(val('track_number')!==null&&(!Number.isInteger(num('track_number'))||num('track_number')<1))throw Error('شماره قطعه باید عدد صحیح بزرگ‌تر از صفر باشد.');
   if(val('duration_seconds')!==null&&(!Number.isInteger(num('duration_seconds'))||num('duration_seconds')<0))throw Error('مدت قطعه باید عدد صحیح و صفر یا بیشتر باشد.');
