@@ -117,7 +117,7 @@ th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical
 <input type="file" id="hiddenFileInput" style="display:none" accept=".mp3,.wav,.flac,.m4a,.aac,.ogg,.webm,.jpg,.jpeg,.png,.webp,audio/*,image/*">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../rangenava-config.js"></script>
+<script src="https://rangenava.github.io/rangenava/rangenava-config.js"></script>
 <script>
 window.addEventListener('error',function(event){const box=document.getElementById('loginStatus');if(box){box.textContent='خطای جاوااسکریپت: '+(event.message||'خطای ناشناخته')+' | خط '+(event.lineno||'نامشخص');box.className='status error';}});
 window.addEventListener('unhandledrejection',function(event){const box=document.getElementById('loginStatus');if(box){const reason=event.reason;box.textContent='خطای اتصال یا اجرای برنامه: '+(reason&&reason.message?reason.message:String(reason));box.className='status error';}});
