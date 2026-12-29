@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#ffffff">
 
 <title>آرشیو موسیقی | رنگ‌نوا</title>
-<meta name="description" content="آرشیو موسیقی رنگ‌نوا؛ شنیدن و کشف آثار موسیقی ایرانی و جهان، هنرمندان و قطعات ماندگار.">
+<meta name="description" content="آرشیو موسیقی رنگ‌نوا؛ شنیدن و کشف آثار موسیقی ایرانی و جهان.">
 
 <link rel="canonical" href="https://rangenava.github.io/rangenava/music/">
 <link rel="icon" href="../logo-rangenava.jpg">
 
 <meta property="og:title" content="آرشیو موسیقی | رنگ‌نوا">
-<meta property="og:description" content="دنیای موسیقی در رنگ‌نوا">
+<meta property="og:description" content="دنیای موسیقی، شعر و فرهنگ">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rangenava.github.io/rangenava/music/">
 <meta property="og:image" content="https://rangenava.github.io/rangenava/logo-rangenava.jpg">
@@ -20,165 +20,238 @@
 <style>
 :root{
   --gold:#9a742f;
-  --gold2:#79591f;
-  --ink:#191919;
-  --muted:#777;
-  --line:#e9e5dc;
-  --bg:#fff;
-  --soft:#f8f7f4;
+  --gold-dark:#79591f;
+  --black:#171717;
+  --gray:#777;
+  --light:#f7f6f3;
+  --line:#e9e6df;
+  --white:#fff;
+  --shadow:0 8px 28px rgba(0,0,0,.055);
 }
 
 *{box-sizing:border-box}
 
+html{scroll-behavior:smooth}
+
 body{
   margin:0;
-  background:var(--bg);
-  color:var(--ink);
+  background:#fff;
+  color:var(--black);
   font-family:Tahoma,Arial,sans-serif;
   line-height:1.9;
 }
 
-a{color:inherit;text-decoration:none}
+a{
+  color:inherit;
+  text-decoration:none;
+}
 
-header{
-  border-bottom:1px solid var(--line);
-  background:#fff;
+button{font-family:inherit}
+
+.site-header{
   position:sticky;
   top:0;
-  z-index:10;
+  z-index:20;
+  background:rgba(255,255,255,.97);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px);
 }
 
 .header-inner{
-  max-width:1100px;
+  max-width:1180px;
+  min-height:76px;
   margin:auto;
-  padding:12px 20px;
+  padding:10px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.brand{
+  color:var(--gold-dark);
+  font-size:29px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+
+.main-nav{
+  display:flex;
+  align-items:center;
+  gap:24px;
+  flex-wrap:wrap;
+  font-size:14px;
+}
+
+.main-nav a{
+  transition:color .2s;
+}
+
+.main-nav a:hover,
+.main-nav a.active{
+  color:var(--gold);
+}
+
+.page{
+  max-width:1180px;
+  margin:auto;
+  padding:28px 24px 70px;
+}
+
+.hero{
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:25px;
+  background:linear-gradient(125deg,#faf9f6,#f3f0e9);
+  padding:48px 42px;
+  margin-bottom:42px;
+}
+
+.hero:after{
+  content:"♫";
+  position:absolute;
+  left:45px;
+  top:5px;
+  font-size:155px;
+  line-height:1;
+  color:rgba(154,116,47,.09);
+  pointer-events:none;
+}
+
+.hero-content{
+  position:relative;
+  z-index:1;
+}
+
+.hero-label{
+  color:var(--gold-dark);
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:8px;
+}
+
+.hero h1{
+  font-size:34px;
+  margin:0 0 10px;
+  line-height:1.7;
+}
+
+.hero p{
+  margin:0;
+  color:var(--gray);
+  font-size:15px;
+}
+
+.section-title{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:15px;
+  margin:0 0 22px;
 }
 
-.logo{
-  font-size:23px;
-  font-weight:bold;
-  color:var(--gold2);
+.section-title h2{
+  margin:0;
+  font-size:24px;
 }
 
-nav{
-  display:flex;
-  gap:20px;
-  flex-wrap:wrap;
+.section-title h2:before{
+  content:"";
+  display:inline-block;
+  width:5px;
+  height:25px;
+  background:var(--gold);
+  border-radius:5px;
+  margin-left:11px;
+  vertical-align:middle;
+}
+
+.track-count{
+  color:var(--gray);
   font-size:13px;
-}
-
-nav a:hover{color:var(--gold)}
-
-main{
-  max-width:1100px;
-  margin:auto;
-  padding:30px 20px 70px;
-}
-
-.hero{
-  background:var(--soft);
-  border:1px solid var(--line);
-  border-radius:20px;
-  padding:35px 25px;
-  margin-bottom:30px;
-}
-
-.hero h1{
-  font-size:30px;
-  margin:0 0 8px;
-}
-
-.hero p{
-  color:var(--muted);
-  margin:0;
-  font-size:14px;
-}
-
-.section-heading{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin:25px 0 18px;
-}
-
-.section-heading h2{
-  margin:0;
-  font-size:21px;
 }
 
 .status{
+  color:var(--gray);
   font-size:13px;
-  color:var(--muted);
-  margin:12px 0 20px;
+  margin:0 0 18px;
 }
 
 .archive-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:22px;
+  gap:24px;
 }
 
 .track-card{
-  border:1px solid var(--line);
-  border-radius:17px;
+  min-width:0;
   overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:19px;
   background:#fff;
-  transition:.2s;
+  box-shadow:0 3px 14px rgba(0,0,0,.025);
+  transition:transform .2s,box-shadow .2s;
 }
 
 .track-card:hover{
-  transform:translateY(-3px);
-  box-shadow:0 8px 25px #0000000c;
+  transform:translateY(-4px);
+  box-shadow:var(--shadow);
 }
 
-.cover-wrap{
-  padding:14px 14px 0;
+.cover-area{
+  padding:15px 15px 0;
+}
+
+.cover-frame{
+  width:100%;
+  aspect-ratio:1/1;
+  overflow:hidden;
+  border-radius:13px;
+  background:#f0efec;
+  position:relative;
 }
 
 .track-cover{
   display:block;
   width:100%;
-  aspect-ratio:1/1;
+  height:100%;
   object-fit:cover;
-  border-radius:12px;
-  background:#eee;
 }
 
 .cover-placeholder{
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:45px;
+  height:100%;
   color:var(--gold);
+  font-size:65px;
 }
 
 .track-info{
-  padding:13px 16px 17px;
+  padding:15px 17px 18px;
 }
 
 .track-title{
-  font-size:19px;
+  font-size:20px;
+  line-height:1.7;
   font-weight:bold;
-  margin:0 0 2px;
+  margin:0 0 3px;
 }
 
 .track-artist{
+  color:var(--gold-dark);
   font-size:14px;
-  color:var(--gold2);
   font-weight:bold;
-  margin-bottom:8px;
+  margin-bottom:10px;
 }
 
 .track-description{
-  color:var(--muted);
+  color:var(--gray);
   font-size:12px;
-  line-height:1.8;
-  margin:5px 0 13px;
+  line-height:1.9;
+  min-height:45px;
+  margin:0 0 15px;
   display:-webkit-box;
   -webkit-line-clamp:2;
   -webkit-box-orient:vertical;
@@ -188,117 +261,179 @@ main{
 .play-button{
   width:100%;
   border:0;
-  border-radius:10px;
-  background:var(--gold);
-  color:white;
-  padding:10px 15px;
+  border-radius:11px;
+  padding:11px 15px;
+  color:#fff;
+  background:var(--black);
   font-size:14px;
-  font-family:inherit;
   cursor:pointer;
+  transition:background .2s;
 }
 
-.play-button:hover{background:var(--gold2)}
+.play-button:hover{
+  background:var(--gold-dark);
+}
 
 .play-button:disabled{
-  opacity:.6;
+  opacity:.65;
   cursor:wait;
 }
 
-.player-box{
+.player-panel{
   display:none;
-  margin-top:30px;
-  padding:20px;
+  margin-top:35px;
+  padding:24px;
   border:1px solid var(--line);
-  border-radius:16px;
-  background:var(--soft);
+  border-radius:19px;
+  background:var(--light);
+  box-shadow:var(--shadow);
 }
 
-.player-box h3{
-  margin:0 0 10px;
-  font-size:17px;
+.player-panel h3{
+  font-size:18px;
+  margin:0 0 12px;
 }
 
-audio{
+.player-panel audio{
   width:100%;
-  margin-top:8px;
+  display:block;
 }
 
-.empty{
-  background:var(--soft);
-  padding:25px;
-  border-radius:14px;
-  color:var(--muted);
+.empty-state{
+  border:1px solid var(--line);
+  background:var(--light);
+  border-radius:17px;
+  padding:28px;
   text-align:center;
+  color:var(--gray);
 }
 
-footer{
+.site-footer{
   border-top:1px solid var(--line);
+  padding:28px 20px;
   text-align:center;
-  padding:22px;
-  color:var(--muted);
+  color:var(--gray);
   font-size:12px;
 }
 
-@media(max-width:750px){
-  .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero h1{font-size:24px}
-  nav{gap:10px;font-size:12px}
+.footer-brand{
+  color:var(--gold-dark);
+  font-weight:bold;
+  font-size:17px;
+  margin-bottom:5px;
 }
 
-@media(max-width:480px){
-  .header-inner{padding:10px 14px}
-  .logo{font-size:19px}
-  nav{gap:8px}
-  main{padding:20px 12px 50px}
-  .hero{padding:24px 17px}
-  .archive-grid{grid-template-columns:1fr;gap:16px}
-  .cover-wrap{padding:12px 12px 0}
-  .track-info{padding:12px 14px 15px}
-  .track-title{font-size:18px}
+@media(max-width:850px){
+  .archive-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .main-nav{gap:15px}
+}
+
+@media(max-width:560px){
+  .header-inner{
+    min-height:65px;
+    padding:9px 15px;
+    gap:10px;
+  }
+
+  .brand{font-size:23px}
+
+  .main-nav{
+    gap:11px;
+    font-size:12px;
+  }
+
+  .page{
+    padding:20px 14px 50px;
+  }
+
+  .hero{
+    padding:30px 21px;
+    border-radius:21px;
+    margin-bottom:32px;
+  }
+
+  .hero h1{font-size:25px}
+
+  .hero p{font-size:13px}
+
+  .hero:after{
+    font-size:105px;
+    left:15px;
+    top:10px;
+  }
+
+  .section-title h2{font-size:21px}
+
+  .archive-grid{
+    grid-template-columns:1fr;
+    gap:19px;
+  }
+
+  .cover-area{padding:13px 13px 0}
+
+  .track-info{padding:13px 15px 16px}
+
+  .track-title{font-size:19px}
+}
+
+@media(max-width:370px){
+  .main-nav{gap:7px;font-size:11px}
+  .brand{font-size:20px}
 }
 </style>
 </head>
 
 <body>
 
-<header>
+<header class="site-header">
   <div class="header-inner">
-    <a class="logo" href="../index.html">رنگ‌نوا</a>
-    <nav>
+    <a class="brand" href="../index.html">رنگ‌نوا</a>
+
+    <nav class="main-nav">
       <a href="../index.html">خانه</a>
-      <a href="./">موسیقی</a>
+      <a class="active" href="./">موسیقی</a>
       <a href="../index.html#poetry">شعر و ادبیات</a>
       <a href="../index.html#podcasts">پادکست</a>
     </nav>
   </div>
 </header>
 
-<main>
+<main class="page">
 
   <section class="hero">
-    <h1>آرشیو موسیقی رنگ‌نوا</h1>
-    <p>جایی برای شنیدن، کشف و ماندگار کردن آثار موسیقی</p>
+    <div class="hero-content">
+      <div class="hero-label">RANGENAVA MUSIC ARCHIVE</div>
+      <h1>آرشیو موسیقی رنگ‌نوا</h1>
+      <p>جایی برای شنیدن، کشف و ماندگار کردن آثار موسیقی</p>
+    </div>
   </section>
 
-  <div class="section-heading">
-    <h2>قطعات موسیقی</h2>
-  </div>
+  <section>
+    <div class="section-title">
+      <h2>قطعات موسیقی</h2>
+      <span class="track-count" id="rnTrackCount"></span>
+    </div>
 
-  <div id="rnMusicStatus" class="status">
-    در حال دریافت آرشیو موسیقی...
-  </div>
+    <div id="rnMusicStatus" class="status">
+      در حال دریافت آرشیو موسیقی...
+    </div>
 
-  <section id="rnMusicArchive" class="archive-grid"></section>
+    <div id="rnMusicArchive" class="archive-grid"></div>
+  </section>
 
-  <section id="rnPlayerBox" class="player-box">
+  <section id="rnPlayerBox" class="player-panel">
     <h3 id="rnNowPlaying">در حال پخش</h3>
     <audio id="rnAudioPlayer" controls preload="none"></audio>
   </section>
 
 </main>
 
-<footer>
-  رنگ‌نوا | دنیای موسیقی، شعر و فرهنگ
+<footer class="site-footer">
+  <div class="footer-brand">رنگ‌نوا | Rangenava</div>
+  دنیای موسیقی، شعر و فرهنگ
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -307,8 +442,11 @@ footer{
 <script>
 (function(){
 
+"use strict";
+
 const statusBox = document.getElementById("rnMusicStatus");
 const archive = document.getElementById("rnMusicArchive");
+const countBox = document.getElementById("rnTrackCount");
 const playerBox = document.getElementById("rnPlayerBox");
 const audio = document.getElementById("rnAudioPlayer");
 const nowPlaying = document.getElementById("rnNowPlaying");
@@ -327,43 +465,42 @@ function escapeHTML(value){
   });
 }
 
-function artistName(track){
+function getArtist(track){
   const title = String(track.title || "").trim();
+
   if(title === "زمونه" || title.toLowerCase() === "zamouneh"){
     return "هایده";
   }
+
   return "هنرمند رنگ‌نوا";
 }
 
-async function getCoverUrl(path){
-  if(!path) return "";
+async function getCoverUrl(trackId){
 
-  if(/^https?:\/\//i.test(path)){
-    return path;
-  }
-
-  const cleanPath = String(path).replace(/^\/+/,"");
-
-  const {data,error} = await client
-    .storage
-    .from("rangenava-media")
-    .createSignedUrl(cleanPath,3600);
+  const {data,error} = await client.functions.invoke(
+    "get-track-cover",
+    {
+      body:{trackId:trackId}
+    }
+  );
 
   if(error){
-    console.warn("Cover error:",error);
+    console.error("Cover function error:",error);
     return "";
   }
 
-  return data?.signedUrl || "";
+  return data?.coverUrl || "";
 }
 
 async function playTrack(track,button){
 
   const oldText = button.textContent;
+
   button.disabled = true;
   button.textContent = "در حال آماده‌سازی...";
 
   try{
+
     const {data,error} = await client.functions.invoke(
       "get-track-audio",
       {
@@ -384,29 +521,82 @@ async function playTrack(track,button){
     audio.load();
 
     nowPlaying.textContent =
-      "اکنون در حال پخش: " + track.title + " — " + artistName(track);
+      "اکنون در حال پخش: " +
+      track.title + " — " + getArtist(track);
 
     playerBox.style.display = "block";
 
     await audio.play();
+
+    button.textContent = "▶ در حال پخش";
 
     playerBox.scrollIntoView({
       behavior:"smooth",
       block:"nearest"
     });
 
-    button.textContent = "در حال پخش";
-
   }catch(error){
 
-    console.error(error);
+    console.error("Playback error:",error);
     alert("خطا در پخش آهنگ. لطفاً دوباره تلاش کن.");
-
     button.textContent = oldText;
 
   }finally{
+
     button.disabled = false;
+
   }
+}
+
+function createCard(track,coverUrl){
+
+  const card = document.createElement("article");
+  card.className = "track-card";
+
+  const coverHTML = coverUrl
+    ? `<img class="track-cover" src="${escapeHTML(coverUrl)}" alt="جلد ${escapeHTML(track.title)}" loading="lazy">`
+    : `<div class="cover-placeholder">♫</div>`;
+
+  card.innerHTML = `
+    <div class="cover-area">
+      <div class="cover-frame">
+        ${coverHTML}
+      </div>
+    </div>
+
+    <div class="track-info">
+      <h3 class="track-title">${escapeHTML(track.title)}</h3>
+
+      <div class="track-artist">
+        ${escapeHTML(getArtist(track))}
+      </div>
+
+      <p class="track-description">
+        ${escapeHTML(track.description || "شنیدن این اثر در آرشیو موسیقی رنگ‌نوا")}
+      </p>
+
+      <button class="play-button" type="button">
+        ▶ پخش آهنگ
+      </button>
+    </div>
+  `;
+
+  const image = card.querySelector(".track-cover");
+
+  if(image){
+    image.addEventListener("error",function(){
+      const frame = card.querySelector(".cover-frame");
+      frame.innerHTML = '<div class="cover-placeholder">♫</div>';
+    });
+  }
+
+  const button = card.querySelector(".play-button");
+
+  button.addEventListener("click",function(){
+    playTrack(track,button);
+  });
+
+  return card;
 }
 
 async function loadMusic(){
@@ -415,7 +605,11 @@ async function loadMusic(){
 
     const config = window.RANGENAVA_CONFIG;
 
-    if(!config || !config.url || !(config.anonKey || config.publishableKey || config.publishable_key)){
+    if(
+      !config ||
+      !config.url ||
+      !(config.anonKey || config.publishableKey || config.publishable_key)
+    ){
       throw new Error("تنظیمات اتصال به Supabase پیدا نشد.");
     }
 
@@ -423,7 +617,10 @@ async function loadMusic(){
       throw new Error("کتابخانه Supabase بارگذاری نشده است.");
     }
 
-    const key = config.anonKey || config.publishableKey || config.publishable_key;
+    const key =
+      config.anonKey ||
+      config.publishableKey ||
+      config.publishable_key;
 
     client = window.supabase.createClient(config.url,key);
 
@@ -439,48 +636,38 @@ async function loadMusic(){
     archive.innerHTML = "";
 
     if(!tracks || tracks.length === 0){
-      statusBox.textContent = "هنوز قطعه‌ای برای نمایش در آرشیو منتشر نشده است.";
+
+      statusBox.textContent =
+        "هنوز قطعه‌ای برای نمایش در آرشیو منتشر نشده است.";
+
+      countBox.textContent = "";
+
+      archive.innerHTML =
+        '<div class="empty-state">به‌زودی آثار موسیقی در این بخش قرار می‌گیرند.</div>';
+
       return;
     }
 
+    countBox.textContent = tracks.length + " قطعه";
+
     for(const track of tracks){
 
-      const coverUrl = await getCoverUrl(track.cover_url);
+      const coverUrl = track.cover_url
+        ? await getCoverUrl(track.id)
+        : "";
 
-      const card = document.createElement("article");
-      card.className = "track-card";
-
-      const cover = coverUrl
-        ? `<img class="track-cover" src="${escapeHTML(coverUrl)}" alt="جلد ${escapeHTML(track.title)}" loading="lazy">`
-        : `<div class="track-cover cover-placeholder">♫</div>`;
-
-      card.innerHTML = `
-        <div class="cover-wrap">
-          ${cover}
-        </div>
-        <div class="track-info">
-          <h3 class="track-title">${escapeHTML(track.title)}</h3>
-          <div class="track-artist">${escapeHTML(artistName(track))}</div>
-          <p class="track-description">${escapeHTML(track.description || "شنیدن این اثر در آرشیو موسیقی رنگ‌نوا")}</p>
-          <button class="play-button" type="button">▶ پخش آهنگ</button>
-        </div>
-      `;
-
-      const button = card.querySelector(".play-button");
-
-      button.addEventListener("click",function(){
-        playTrack(track,button);
-      });
-
-      archive.appendChild(card);
+      archive.appendChild(createCard(track,coverUrl));
     }
 
-    statusBox.textContent = tracks.length + " قطعه در آرشیو موسیقی";
+    statusBox.textContent =
+      "آثار منتشرشده در آرشیو موسیقی رنگ‌نوا";
 
   }catch(error){
 
-    console.error(error);
-    statusBox.textContent = "دریافت آرشیو موسیقی با خطا روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.";
+    console.error("Music archive error:",error);
+
+    statusBox.textContent =
+      "دریافت آرشیو موسیقی با خطا روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.";
 
   }
 }
