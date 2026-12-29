@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -28,7 +29,7 @@
   --text:#171717;
   --muted:#555;
   --line:#dedede;
-  --shadow:0 10px 28px rgba(0,0,0,.06);
+  --shadow:0 12px 35px rgba(0,0,0,.07);
 }
 
 *{box-sizing:border-box}
@@ -281,97 +282,150 @@ section{padding:28px 0}
   font-size:.85rem;
   margin:12px 0 20px;
 }
+
+/* طراحی جدید کارت‌های موسیقی */
 .archive-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:18px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:24px;
+  align-items:stretch;
 }
+
 .track-card{
+  width:min(100%,780px);
+  display:grid;
+  grid-template-columns:minmax(230px,42%) minmax(0,1fr);
+  align-items:stretch;
   overflow:hidden;
-  border:1px solid var(--line);
-  border-radius:16px;
+  border:1px solid #ded5c2;
+  border-radius:22px;
   background:#fff;
-  box-shadow:var(--shadow);
-  transition:transform .2s,border-color .2s;
+  box-shadow:0 15px 42px rgba(0,0,0,.08);
+  transition:transform .25s,box-shadow .25s,border-color .25s;
 }
 .track-card:hover{
-  transform:translateY(-3px);
+  transform:translateY(-4px);
   border-color:#b08a45;
+  box-shadow:0 20px 48px rgba(0,0,0,.12);
 }
+
 .track-cover-wrap{
-  padding:12px 12px 0;
+  padding:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(145deg,#f7f5f0,#eeeae1);
+  border-left:1px solid #e5dfd2;
 }
 .track-cover{
   width:100%;
   aspect-ratio:1/1;
   object-fit:cover;
   display:block;
-  border-radius:12px;
-  background:linear-gradient(135deg,#eee,#fafafa);
+  border-radius:15px;
+  background:#eee;
+  box-shadow:0 8px 22px rgba(0,0,0,.16);
 }
 .cover-placeholder{
   width:100%;
   aspect-ratio:1/1;
   display:grid;
   place-items:center;
-  font-size:3.5rem;
+  font-size:4rem;
   color:var(--gold2);
   background:linear-gradient(135deg,#eee,#fafafa);
-  border-radius:12px;
+  border-radius:15px;
 }
-.track-content{padding:13px 15px 16px}
+
+.track-content{
+  padding:26px 25px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+}
+.track-kicker{
+  color:var(--gold2);
+  font-size:.78rem;
+  font-weight:bold;
+  margin-bottom:8px;
+}
 .track-content h3{
-  margin:0 0 3px;
-  font-size:1.08rem;
+  margin:0 0 5px;
+  font-size:clamp(1.4rem,3vw,2rem);
+  line-height:1.5;
+  color:#171717;
 }
 .track-artist{
   color:var(--gold2);
-  font-size:.9rem;
+  font-size:1.05rem;
   font-weight:bold;
+  margin-top:2px;
+}
+.track-divider{
+  width:55px;
+  height:2px;
+  background:var(--gold);
+  margin:17px 0 12px;
+  border-radius:5px;
 }
 .track-description{
   color:var(--muted);
-  font-size:.83rem;
-  line-height:1.8;
-  margin:8px 0 13px;
-  min-height:45px;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
+  font-size:.88rem;
+  line-height:2;
+  margin:0 0 20px;
 }
 .track-button{
   width:100%;
   border:0;
-  border-radius:10px;
+  border-radius:12px;
   background:#171717;
   color:#fff;
-  padding:10px 12px;
+  padding:13px 16px;
   cursor:pointer;
   font-weight:bold;
+  font-size:.95rem;
+  transition:background .2s,transform .2s;
 }
-.track-button:hover{background:var(--gold2)}
-.track-button:disabled{opacity:.55;cursor:wait}
+.track-button:hover{
+  background:var(--gold2);
+  transform:translateY(-2px);
+}
+.track-button:disabled{
+  opacity:.6;
+  cursor:wait;
+  transform:none;
+}
 
 .player{
   display:none;
-  margin-top:25px;
-  padding:20px;
-  border:1px solid var(--line);
-  border-radius:15px;
-  background:#fafafa;
+  margin:28px auto 0;
+  max-width:780px;
+  padding:22px;
+  border:1px solid #d8c69f;
+  border-radius:17px;
+  background:#faf8f3;
   box-shadow:var(--shadow);
 }
-.player p{margin:0 0 10px;font-weight:bold}
-.player audio{width:100%;max-width:700px}
+.player p{
+  margin:0 0 12px;
+  font-weight:bold;
+  color:#242424;
+}
+.player audio{
+  width:100%;
+  max-width:700px;
+}
 
 .empty{
   color:var(--muted);
-  padding:20px;
+  padding:25px;
   border:1px solid var(--line);
   border-radius:14px;
   background:#fafafa;
-  grid-column:1/-1;
+  width:100%;
+  text-align:center;
 }
 
 .footer{
@@ -418,6 +472,7 @@ section{padding:28px 0}
   .nav{gap:10px}
   .nav-cta{display:none}
 }
+
 @media(max-width:650px){
   .topbar{padding:10px 0;flex-wrap:wrap;gap:8px}
   .brand img{width:48px;height:48px}
@@ -438,18 +493,38 @@ section{padding:28px 0}
   .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .category{min-height:74px;padding:10px}
   .category .icon{font-size:1.45rem}
-  .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .track-cover-wrap{padding:8px 8px 0}
-  .track-content{padding:10px}
-  .track-content h3{font-size:.92rem}
-  .track-artist{font-size:.8rem}
-  .track-description{font-size:.75rem;min-height:40px}
-  .track-button{padding:9px 5px;font-size:.8rem}
+
+  .archive-grid{gap:16px}
+  .track-card{
+    width:100%;
+    grid-template-columns:1fr;
+    border-radius:18px;
+  }
+  .track-cover-wrap{
+    padding:12px;
+    border-left:0;
+    border-bottom:1px solid #e5dfd2;
+  }
+  .track-cover,.cover-placeholder{
+    width:100%;
+    max-height:440px;
+    aspect-ratio:1/1;
+    border-radius:13px;
+  }
+  .track-content{padding:17px 18px 20px}
+  .track-content h3{font-size:1.4rem}
+  .track-artist{font-size:.95rem}
+  .track-divider{margin:12px 0}
+  .track-description{font-size:.84rem;margin-bottom:15px}
+  .track-button{padding:12px;font-size:.9rem}
   .section-head{align-items:start;flex-direction:column}
+  .player{padding:16px}
 }
+
 @media(max-width:390px){
-  .archive-grid{grid-template-columns:1fr}
+  .category-grid{grid-template-columns:1fr 1fr}
 }
+
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*:before,*:after{transition:none!important}
@@ -667,12 +742,6 @@ function getArtistNames(track){
     .join("، ") || "نام هنرمند ثبت نشده";
 }
 
-function getGenreNames(track){
-  return (track.genres || [])
-    .map(item => item.name)
-    .filter(Boolean);
-}
-
 function normalizeText(value){
   return String(value || "")
     .toLowerCase()
@@ -735,7 +804,6 @@ async function loadArtistData(tracks){
 
   if(!trackIds.length) return result;
 
-  // دریافت ارتباط قطعات با هنرمندان
   try{
 
     const {data:links,error} = await client
@@ -796,7 +864,6 @@ async function loadArtistData(tracks){
     console.error("Artist data error:",error);
   }
 
-  // دریافت ارتباط قطعات با سبک‌ها و ژانرها
   try{
 
     const {data:links,error} = await client
@@ -936,19 +1003,25 @@ function createCard(track,coverUrl,index){
     </div>
 
     <div class="track-content">
+
+      <div class="track-kicker">RANGENAVA MUSIC ARCHIVE</div>
+
       <h3>${escapeHTML(track.title)}</h3>
 
       <div class="track-artist">
         ${escapeHTML(getArtistNames(track))}
       </div>
 
+      <div class="track-divider"></div>
+
       <p class="track-description">
         ${escapeHTML(track.description || "شنیدن این اثر در آرشیو موسیقی رنگ‌نوا")}
       </p>
 
       <button class="track-button" type="button">
-        ▶ پخش آهنگ
+        ▶ پخش این قطعه
       </button>
+
     </div>
   `;
 
@@ -1063,7 +1136,6 @@ async function loadMusic(){
       return;
     }
 
-    // دریافت نام هنرمندان و ژانرهای واقعی از جداول مرتبط
     const relations = await loadArtistData(tracks);
 
     allTracks = tracks.map(track=>{
@@ -1085,7 +1157,6 @@ async function loadMusic(){
     statusBox.textContent =
       "در حال دریافت تصویر جلد آثار...";
 
-    // دریافت هم‌زمان جلدها
     const covers = await Promise.all(
       allTracks.map(track =>
         track.cover_url
