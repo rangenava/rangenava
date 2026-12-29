@@ -223,7 +223,7 @@ body{background:#fff!important;color:#171717!important}
 <span class="brand-title">رنگ نوا<small>RANGENAVA</small></span>
 </a>
 <nav class="nav" aria-label="منوی اصلی">
-<a href="#music">موسیقی</a><a href="#clips">کلیپ</a><a href="#poetry">شعر</a><a href="#books">کتاب</a><a href="#podcasts">پادکست</a><a href="#artists">هنرمندان</a><a href="#events">کنسرت‌ها</a>
+<a href="music/">موسیقی</a><a href="#clips">کلیپ</a><a href="#poetry">شعر</a><a href="#books">کتاب</a><a href="#podcasts">پادکست</a><a href="#artists">هنرمندان</a><a href="#events">کنسرت‌ها</a>
 </nav>
 <a class="nav-cta" href="#search">جست‌وجو در رنگ نوا ↗</a>
 </div>
@@ -258,7 +258,7 @@ body{background:#fff!important;color:#171717!important}
 <span class="tiny-label">کشف کن · گوش بده · بخوان</span>
 </div>
 <div class="category-grid">
-<a class="category" href="#music"><span class="icon">🎵</span><span><strong>موسیقی</strong><small>ایرانی و جهان</small></span></a>
+<a class="category" href="music/"><span class="icon">🎵</span><span><strong>موسیقی</strong><small>ایرانی و جهان</small></span></a>
 <a class="category" href="#clips"><span class="icon">🎬</span><span><strong>کلیپ و اجرا</strong><small>تصویر و صدا</small></span></a>
 <a class="category" href="#poetry"><span class="icon">✒️</span><span><strong>شعر و ادبیات</strong><small>از کلاسیک تا امروز</small></span></a>
 <a class="category" href="#books"><span class="icon">📚</span><span><strong>کتاب و نت</strong><small>خواندن و آموختن</small></span></a>
@@ -306,16 +306,13 @@ body{background:#fff!important;color:#171717!important}
 
 <p class="search-help">این دسته‌بندی‌ها نقطه شروع هستند؛ فهرست کامل سازها در مرحله تکمیل بانک اطلاعاتی به‌صورت طبقه‌بندی‌شده گسترش می‌یابد.</p>
 
-<!-- آرشیو واقعی موسیقی -->
 <div class="rn-archive" id="rnMusicArchiveSection">
 <div class="section-head">
 <div><h2>🎧 آرشیو آهنگ‌های رنگ نوا</h2><p>آثار منتشرشده و دارای وضعیت حقوقی تأییدشده</p></div>
 <span class="pill">آرشیو آنلاین</span>
 </div>
-
 <p id="rnMusicStatus" class="rn-archive-status" aria-live="polite">در حال دریافت آرشیو موسیقی...</p>
 <div id="rnMusicArchive" class="rn-archive-grid searchable"></div>
-
 <div class="rn-player">
 <p id="rnNowPlaying">هنوز آهنگی انتخاب نشده است.</p>
 <audio id="rnAudioPlayer" controls preload="none"></audio>
@@ -446,13 +443,12 @@ body{background:#fff!important;color:#171717!important}
 <div class="wrap">
 <div class="footer-grid">
 <div class="footer-brand"><img src="logo-rangenava.jpg" alt=""><div><strong>رنگ نوا | Rangenava</strong><br><span>رنگی از جنس شعر، موسیقی و هنر</span></div></div>
-<div class="footer-links"><a href="#music">موسیقی</a><a href="#poetry">شعر</a><a href="#books">کتاب</a><a href="#events">رویدادها</a><a href="#top">بازگشت به بالا ↑</a></div>
+<div class="footer-links"><a href="music/">موسیقی</a><a href="#poetry">شعر</a><a href="#books">کتاب</a><a href="#events">رویدادها</a><a href="#top">بازگشت به بالا ↑</a></div>
 </div>
 <div class="fineprint">نسخه در حال توسعه · دسته‌بندی سبک‌ها و سازها در حال تکمیل است. آثار موسیقی فقط در صورت تأیید وضعیت حقوقی و انتشار نمایش داده می‌شوند.</div>
 </div>
 </footer>
 
-<!-- جست‌وجوی اصلی سایت -->
 <script>
 (function(){
 const form=document.getElementById('searchForm');
@@ -502,7 +498,6 @@ box.scrollIntoView({behavior:'smooth',block:'nearest'});
 })();
 </script>
 
-<!-- جست‌وجوی بانک نمونه -->
 <script>
 (function(){
 const input=document.getElementById('rnCatalogSearch');
@@ -536,7 +531,6 @@ type.addEventListener('change',run);
 })();
 </script>
 
-<!-- اتصال به Supabase و آرشیو موسیقی -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="rangenava-config.js"></script>
 
@@ -556,22 +550,18 @@ function normalizeError(err){
 return err?.message||err?.error_description||'خطای نامشخص';
 }
 
-/* تبدیل مسیر جلد ذخیره‌شده به لینک قابل نمایش */
 async function getCoverUrl(coverPath,client){
 
 if(!coverPath)return null;
 
-/* اگر از قبل لینک کامل باشد، همان استفاده می‌شود */
 if(/^https?:\/\//i.test(coverPath)){
 return coverPath;
 }
 
-/* پاک‌سازی مسیر ذخیره‌شده */
 let imagePath=String(coverPath).trim().replace(/^\/+/,'');
 imagePath=imagePath.replace(/^rangenava-media\//,'');
 imagePath=imagePath.replace(/^storage\/v1\/object\/public\/rangenava-media\//,'');
 
-/* ساخت لینک موقت برای فایل داخل باکت خصوصی */
 const {data,error}=await client
 .storage
 .from('rangenava-media')
@@ -620,7 +610,6 @@ return;
 
 showStatus(tracks.length+' آهنگ در آرشیو رنگ نوا');
 
-/* ساخت کارت‌های آرشیو و دریافت لینک جلد */
 for(const track of tracks){
 
 const card=document.createElement('article');
@@ -630,7 +619,6 @@ const cover=document.createElement('div');
 cover.className='rn-track-cover';
 cover.textContent='🎵';
 
-/* دریافت لینک جلد؛ مسیر نسبی و لینک کامل هر دو پشتیبانی می‌شوند */
 const coverUrl=await getCoverUrl(track.cover_url,client);
 
 if(coverUrl){
@@ -680,7 +668,6 @@ if(data?.error){
 throw new Error(data.error);
 }
 
-/* پشتیبانی از نام‌های متداول لینک امضاشده */
 const audioUrl=
 data?.audioUrl||
 data?.audio_url||
