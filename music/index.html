@@ -403,28 +403,6 @@ section{padding:28px 0}
   cursor:wait;
   transform:none;
 }
-.download-button{
-  flex:1;
-  min-width:0;
-  border:1px solid #b08a45;
-  border-radius:12px;
-  background:#fff;
-  color:#79591f;
-  padding:13px 12px;
-  cursor:pointer;
-  font-weight:bold;
-  font-size:.92rem;
-  transition:background .2s,transform .2s;
-}
-.download-button:hover{
-  background:#faf7f0;
-  transform:translateY(-2px);
-}
-.download-button:disabled{
-  opacity:.6;
-  cursor:wait;
-  transform:none;
-}
 
 .player{
   display:none;
@@ -545,7 +523,7 @@ section{padding:28px 0}
   .track-divider{margin:12px 0}
   .track-description{font-size:.84rem;margin-bottom:15px}
   .track-actions{gap:8px}
-  .track-button,.download-button{
+  .track-button{
     padding:12px 8px;
     font-size:.84rem;
   }
@@ -555,8 +533,7 @@ section{padding:28px 0}
 
 @media(max-width:390px){
   .category-grid{grid-template-columns:1fr 1fr}
-  .track-actions{flex-direction:column}
-  .track-button,.download-button{width:100%}
+  .track-button{width:100%}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -1022,224 +999,6 @@ async function playTrack(track,button){
   }
 }
 
-/* تبدیل اطلاعات قطعه و خواننده به نام لاتین مناسب */
-function getLatinTitle(track){
-
-  const title = normalizeText(track.title);
-
-  if(title === "زمونه") return "Zamouneh";
-
-  if(track.slug){
-    return String(track.slug)
-      .replace(/[^a-zA-Z0-9-]/g,"")
-      .replace(/-+/g,"-");
-  }
-
-  return "Rangenava-Track";
-}
-
-function getLatinArtist(track){
-
-  const artist = normalizeText(getArtistNames(track));
-
-  if(artist.includes("هایده")) return "Hayedeh";
-
-  return "Artist";
-}
-
-function getDownloadFileName(track){
-
-  return (
-    getLatinTitle(track) +
-    "-" +
-    getLatinArtist(track) +
-    "-Rangenava.mp3"
-  );
-}
-
-/* دریافت فایل از لینک موقت امن Supabase */
-async function fetchBinary(url){
-
-  const response = await fetch(url);
-
-  if(!response.ok){
-    throw new Error(
-      "دریافت فایل با خطا روبه‌رو شد. کد: " + response.status
-    );
-  }
-
-  return await response.arrayBuffer();
-}
-
-/* دانلود MP3 و درج تگ‌های داخلی ID3 */
-async function downloadTrack(track,button){
-
-  const oldText = button.textContent;
-
-  button.disabled = true;
-  button.textContent = "در حال آماده‌سازی...";
-
-  try{
-
-    /* دریافت لینک موقت صوت از Edge Function */
-    const {data,error} = await client.functions.invoke(
-      "get-track-audio",
-      {body:{trackId:track.id}}
-    );
-
-    if(error) throw error;
-
-    if(!data?.audioUrl){
-      throw new Error("لینک دانلود فایل صوتی دریافت نشد.");
-    }
-
-    button.textContent = "دریافت فایل صوتی...";
-
-    /* دریافت محتوای اصلی MP3 */
-    const audioBuffer = await fetchBinary(data.audioUrl);
-
-    button.textContent = "در حال ثبت اطلاعات آهنگ...";
-
-    /* بارگذاری کتابخانه ساخت تگ ID3 */
-    const id3Module = await import(
-      "https://cdn.jsdelivr.net/npm/browser-id3-writer@6.4.0/dist/browser-id3-writer.mjs"
-    );
-
-    const ID3Writer = id3Module.ID3Writer;
-
-    if(!ID3Writer){
-      throw new Error("کتابخانه ثبت اطلاعات آهنگ بارگذاری نشد.");
-    }
-
-    const writer = new ID3Writer(audioBuffer);
-
-    /* نام فارسی و لاتین قطعه */
-    const titleTag =
-      track.title === "زمونه"
-        ? "زمونه (Zamouneh)"
-        : track.title;
-
-    /* نام خواننده */
-    const artistTag =
-      normalizeText(getArtistNames(track)).includes("هایده")
-        ? "هایده (Hayedeh)"
-        : getArtistNames(track);
-
-    writer.setFrame("TIT2",titleTag);
-    writer.setFrame("TPE1",[artistTag]);
-
-    /* ناشر / برند */
-    writer.setFrame("TPUB","رنگ‌نوا | Rangenava");
-
-    /* وب‌سایت رسمی */
-    writer.setFrame(
-      "WOAS",
-      "https://rangenava.github.io/rangenava/music/"
-    );
-
-    /* درج تصویر جلد در فایل MP3 */
-    button.textContent = "در حال افزودن تصویر جلد...";
-
-    let coverAdded = false;
-
-    try{
-
-      let coverUrl = track._coverUrl || "";
-
-      if(!coverUrl && track.cover_url){
-        coverUrl = await getCoverUrl(track.id);
-        track._coverUrl = coverUrl;
-      }
-
-      if(coverUrl){
-
-        const coverBuffer = await fetchBinary(coverUrl);
-
-        writer.setFrame("APIC",{
-          type:3,
-          data:coverBuffer,
-          description:"Rangenava Cover",
-          useUnicodeEncoding:false
-        });
-
-        coverAdded = true;
-      }
-
-    }catch(coverError){
-
-      console.warn(
-        "Cover could not be embedded:",
-        coverError
-      );
-
-      /* اگر جلد قابل دریافت نبود، دانلود آهنگ متوقف نمی‌شود. */
-
-    }
-
-    /* ساخت فایل نهایی با تگ‌های ID3 */
-    writer.addTag();
-
-    const finalBlob = writer.getBlob();
-
-    if(!finalBlob || finalBlob.size === 0){
-      throw new Error("ساخت فایل نهایی ناموفق بود.");
-    }
-
-    /* ایجاد لینک دانلود */
-    const objectUrl = URL.createObjectURL(finalBlob);
-
-    const link = document.createElement("a");
-    link.href = objectUrl;
-    link.download = getDownloadFileName(track);
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(()=>{
-      URL.revokeObjectURL(objectUrl);
-    },30000);
-
-    button.textContent = "✓ دانلود آماده شد";
-
-    setTimeout(()=>{
-      button.textContent = oldText;
-    },2500);
-
-    if(!coverAdded){
-      console.info(
-        "MP3 downloaded without embedded cover image."
-      );
-    }
-
-  }catch(error){
-
-    console.error("Download error:",error);
-
-    let message =
-      "دانلود آهنگ با خطا روبه‌رو شد.";
-
-    if(
-      error?.message &&
-      error.message.toLowerCase().includes("fetch")
-    ){
-      message =
-        "دریافت فایل از سرور ناموفق بود. ممکن است محدودیت دسترسی یا اتصال وجود داشته باشد.";
-    }else if(error?.message){
-      message += "\n" + error.message;
-    }
-
-    alert(message);
-
-    button.textContent = oldText;
-
-  }finally{
-
-    button.disabled = false;
-
-  }
-}
-
 function createCard(track,coverUrl,index){
 
   const card = document.createElement("article");
@@ -1271,15 +1030,9 @@ function createCard(track,coverUrl,index){
       </p>
 
       <div class="track-actions">
-
         <button class="track-button" type="button">
-          ▶ پخش این قطعه
+          ▶ پخش و دانلود آهنگ
         </button>
-
-        <button class="download-button" type="button">
-          ↓ دانلود MP3
-        </button>
-
       </div>
 
     </div>
@@ -1295,14 +1048,9 @@ function createCard(track,coverUrl,index){
   }
 
   const playButton = card.querySelector(".track-button");
-  const downloadButton = card.querySelector(".download-button");
 
   playButton.addEventListener("click",function(){
     playTrack(track,playButton);
-  });
-
-  downloadButton.addEventListener("click",function(){
-    downloadTrack(track,downloadButton);
   });
 
   return card;
