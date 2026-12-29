@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -251,10 +250,14 @@ section{padding:28px 0}
   border-radius:15px;
   box-shadow:var(--shadow);
   transition:transform .2s,border-color .2s;
+  cursor:pointer;
+  color:var(--text);
+  text-align:right;
 }
-.category:hover{
+.category:hover,.category.active{
   transform:translateY(-3px);
-  border-color:#b08a45;
+  border-color:var(--gold);
+  background:#faf7f0;
 }
 .category .icon{font-size:1.7rem}
 .category strong{display:block;font-size:.9rem}
@@ -368,6 +371,7 @@ section{padding:28px 0}
   border:1px solid var(--line);
   border-radius:14px;
   background:#fafafa;
+  grid-column:1/-1;
 }
 
 .footer{
@@ -526,35 +530,35 @@ section{padding:28px 0}
 
     <div class="category-grid">
 
-      <a class="category" href="#musicArchive">
+      <button class="category" type="button" data-filter="traditional">
         <span class="icon">🎻</span>
         <span><strong>موسیقی سنتی</strong><small>دستگاه‌ها و آوازها</small></span>
-      </a>
+      </button>
 
-      <a class="category" href="#musicArchive">
+      <button class="category" type="button" data-filter="pop">
         <span class="icon">🎤</span>
         <span><strong>موسیقی پاپ</strong><small>ایرانی و جهان</small></span>
-      </a>
+      </button>
 
-      <a class="category" href="#musicArchive">
+      <button class="category" type="button" data-filter="local">
         <span class="icon">🪕</span>
         <span><strong>موسیقی محلی</strong><small>نغمه‌های نواحی</small></span>
-      </a>
+      </button>
 
-      <a class="category" href="#musicArchive">
+      <button class="category" type="button" data-filter="instrumental">
         <span class="icon">🎹</span>
         <span><strong>بی‌کلام</strong><small>آثار سازی</small></span>
-      </a>
+      </button>
 
-      <a class="category" href="#musicArchive">
+      <button class="category" type="button" data-filter="world">
         <span class="icon">🌍</span>
         <span><strong>موسیقی جهان</strong><small>فرهنگ‌های موسیقایی</small></span>
-      </a>
+      </button>
 
-      <a class="category" href="#musicArchive">
+      <button class="category active" type="button" data-filter="all">
         <span class="icon">🎧</span>
         <span><strong>همه آثار</strong><small>آرشیو رنگ‌نوا</small></span>
-      </a>
+      </button>
 
     </div>
   </section>
@@ -624,8 +628,11 @@ const archive = document.getElementById("rnMusicArchive");
 const playerBox = document.getElementById("rnPlayerBox");
 const audio = document.getElementById("rnAudioPlayer");
 const nowPlaying = document.getElementById("rnNowPlaying");
+const categoryButtons = document.querySelectorAll("[data-filter]");
 
 let client = null;
+let allTracks = [];
+let activeFilter = "all";
 
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g,function(c){
@@ -639,14 +646,212 @@ function escapeHTML(value){
   });
 }
 
-function getArtist(track){
-  const title = String(track.title || "").trim();
+function firstValue(object,fields){
+  for(const field of fields){
+    const value = object?.[field];
+    if(value !== undefined && value !== null && String(value).trim()){
+      return String(value).trim();
+    }
+  }
+  return "";
+}
 
-  if(title === "زمونه" || title.toLowerCase() === "zamouneh"){
-    return "هایده";
+function getArtistNames(track){
+  if(!track.artists || !track.artists.length){
+    return "نام هنرمند ثبت نشده";
   }
 
-  return "هنرمند رنگ‌نوا";
+  return track.artists
+    .map(item => item.name)
+    .filter(Boolean)
+    .join("، ") || "نام هنرمند ثبت نشده";
+}
+
+function getGenreNames(track){
+  return (track.genres || [])
+    .map(item => item.name)
+    .filter(Boolean);
+}
+
+function normalizeText(value){
+  return String(value || "")
+    .toLowerCase()
+    .replace(/ي/g,"ی")
+    .replace(/ك/g,"ک")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+function matchesCategory(track,category){
+
+  if(category === "all") return true;
+
+  const text = normalizeText([
+    track.title,
+    track.description,
+    ...(track.genres || []).map(item => item.name)
+  ].join(" "));
+
+  const rules = {
+    traditional:[
+      "سنتی","دستگاهی","ردیف","آواز ایرانی",
+      "traditional","classical persian"
+    ],
+    pop:[
+      "پاپ","pop","پاپ ایرانی"
+    ],
+    local:[
+      "محلی","نواحی","لری","کردی","بلوچی",
+      "گیلکی","ترکی","بختیاری","قشقایی",
+      "local","folk","folklore"
+    ],
+    instrumental:[
+      "بی کلام","بی‌کلام","سازی","instrumental",
+      "بدون کلام","no vocal"
+    ],
+    world:[
+      "جهان","world","بین المللی","بین‌المللی",
+      "عربی","ترکیه","هندی","غربی","اروپایی"
+    ]
+  };
+
+  return (rules[category] || []).some(word =>
+    text.includes(normalizeText(word))
+  );
+}
+
+async function loadArtistData(tracks){
+
+  const result = new Map();
+
+  tracks.forEach(track=>{
+    result.set(track.id,{
+      artists:[],
+      genres:[]
+    });
+  });
+
+  const trackIds = tracks.map(track=>track.id);
+
+  if(!trackIds.length) return result;
+
+  // دریافت ارتباط قطعات با هنرمندان
+  try{
+
+    const {data:links,error} = await client
+      .from("track_artists")
+      .select("track_id,artist_id,role")
+      .in("track_id",trackIds);
+
+    if(error) throw error;
+
+    const artistIds = [
+      ...new Set((links || []).map(item=>item.artist_id).filter(Boolean))
+    ];
+
+    let artists = [];
+
+    if(artistIds.length){
+
+      const response = await client
+        .from("artists")
+        .select("*")
+        .in("id",artistIds);
+
+      if(response.error) throw response.error;
+
+      artists = response.data || [];
+    }
+
+    const artistMap = new Map();
+
+    artists.forEach(artist=>{
+      const name = firstValue(artist,[
+        "stage_name",
+        "name",
+        "full_name",
+        "artist_name",
+        "display_name",
+        "name_fa",
+        "full_name_fa",
+        "title"
+      ]);
+
+      if(name) artistMap.set(artist.id,name);
+    });
+
+    (links || []).forEach(link=>{
+      const name = artistMap.get(link.artist_id);
+      const item = result.get(link.track_id);
+
+      if(item && name && !item.artists.some(a=>a.name===name)){
+        item.artists.push({
+          name:name,
+          role:link.role || ""
+        });
+      }
+    });
+
+  }catch(error){
+    console.error("Artist data error:",error);
+  }
+
+  // دریافت ارتباط قطعات با سبک‌ها و ژانرها
+  try{
+
+    const {data:links,error} = await client
+      .from("track_genres")
+      .select("*")
+      .in("track_id",trackIds);
+
+    if(error) throw error;
+
+    const genreIds = [
+      ...new Set((links || []).map(item=>item.genre_id).filter(Boolean))
+    ];
+
+    let genres = [];
+
+    if(genreIds.length){
+
+      const response = await client
+        .from("genres")
+        .select("*")
+        .in("id",genreIds);
+
+      if(response.error) throw response.error;
+
+      genres = response.data || [];
+    }
+
+    const genreMap = new Map();
+
+    genres.forEach(genre=>{
+      const name = firstValue(genre,[
+        "name",
+        "title",
+        "genre_name",
+        "name_fa",
+        "title_fa"
+      ]);
+
+      if(name) genreMap.set(genre.id,name);
+    });
+
+    (links || []).forEach(link=>{
+      const name = genreMap.get(link.genre_id);
+      const item = result.get(link.track_id);
+
+      if(item && name && !item.genres.includes(name)){
+        item.genres.push(name);
+      }
+    });
+
+  }catch(error){
+    console.error("Genre data error:",error);
+  }
+
+  return result;
 }
 
 async function getCoverUrl(trackId){
@@ -690,7 +895,7 @@ async function playTrack(track,button){
 
     nowPlaying.textContent =
       "اکنون در حال پخش: " +
-      track.title + " — " + getArtist(track);
+      track.title + " — " + getArtistNames(track);
 
     playerBox.style.display = "block";
 
@@ -734,7 +939,7 @@ function createCard(track,coverUrl,index){
       <h3>${escapeHTML(track.title)}</h3>
 
       <div class="track-artist">
-        ${escapeHTML(getArtist(track))}
+        ${escapeHTML(getArtistNames(track))}
       </div>
 
       <p class="track-description">
@@ -764,6 +969,54 @@ function createCard(track,coverUrl,index){
 
   return card;
 }
+
+function renderTracks(){
+
+  const filtered = allTracks.filter(track =>
+    matchesCategory(track,activeFilter)
+  );
+
+  archive.innerHTML = "";
+
+  categoryButtons.forEach(button=>{
+    const isActive = button.dataset.filter === activeFilter;
+    button.classList.toggle("active",isActive);
+  });
+
+  if(!filtered.length){
+
+    archive.innerHTML =
+      '<div class="empty">در این دسته‌بندی هنوز قطعه‌ای ثبت نشده است.</div>';
+
+    statusBox.textContent = "قطعه‌ای در این دسته‌بندی پیدا نشد.";
+
+    return;
+  }
+
+  statusBox.textContent =
+    filtered.length + " قطعه در این بخش";
+
+  filtered.forEach((track,index)=>{
+    archive.appendChild(
+      createCard(track,track._coverUrl,index)
+    );
+  });
+}
+
+categoryButtons.forEach(button=>{
+  button.addEventListener("click",function(){
+
+    activeFilter = button.dataset.filter || "all";
+
+    renderTracks();
+
+    document.getElementById("musicArchive").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+
+  });
+});
 
 async function loadMusic(){
 
@@ -799,8 +1052,6 @@ async function loadMusic(){
 
     if(error) throw error;
 
-    archive.innerHTML = "";
-
     if(!tracks || tracks.length === 0){
 
       statusBox.textContent =
@@ -812,20 +1063,42 @@ async function loadMusic(){
       return;
     }
 
-    statusBox.textContent = tracks.length + " قطعه در آرشیو موسیقی";
+    // دریافت نام هنرمندان و ژانرهای واقعی از جداول مرتبط
+    const relations = await loadArtistData(tracks);
 
-    // دریافت هم‌زمان جلدها برای کاهش زمان انتظار
+    allTracks = tracks.map(track=>{
+
+      const related = relations.get(track.id) || {
+        artists:[],
+        genres:[]
+      };
+
+      return {
+        ...track,
+        artists:related.artists,
+        genres:related.genres,
+        _coverUrl:""
+      };
+
+    });
+
+    statusBox.textContent =
+      "در حال دریافت تصویر جلد آثار...";
+
+    // دریافت هم‌زمان جلدها
     const covers = await Promise.all(
-      tracks.map(track =>
-        track.cover_url ? getCoverUrl(track.id) : Promise.resolve("")
+      allTracks.map(track =>
+        track.cover_url
+          ? getCoverUrl(track.id)
+          : Promise.resolve("")
       )
     );
 
-    tracks.forEach((track,index)=>{
-      archive.appendChild(
-        createCard(track,covers[index],index)
-      );
+    allTracks.forEach((track,index)=>{
+      track._coverUrl = covers[index];
     });
+
+    renderTracks();
 
   }catch(error){
 
