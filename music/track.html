@@ -1,0 +1,708 @@
+
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+
+<title>پخش آهنگ | رنگ‌نوا</title>
+<meta name="description" content="شنیدن و دانلود آثار موسیقی در آرشیو رنگ‌نوا.">
+<meta name="robots" content="index,follow">
+
+<link rel="canonical" href="https://rangenava.github.io/rangenava/music/track.html">
+<link rel="icon" type="image/jpeg" href="../logo-rangenava.jpg">
+
+<meta property="og:type" content="music.song">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:title" content="آرشیو موسیقی رنگ‌نوا">
+<meta property="og:description" content="شنیدن و دانلود آثار موسیقی در رنگ‌نوا">
+<meta property="og:url" content="https://rangenava.github.io/rangenava/music/track.html">
+<meta property="og:image" content="https://rangenava.github.io/rangenava/logo-rangenava.jpg">
+
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fff;
+  --text:#171717;
+  --muted:#666;
+  --gold:#9a742f;
+  --gold-dark:#79591f;
+  --line:#e3e0d8;
+  --shadow:0 14px 40px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Tahoma,"Segoe UI",Arial,sans-serif;
+  line-height:1.9;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.wrap{width:min(1050px,92%);margin:auto}
+
+.header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:rgba(255,255,255,.97);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px);
+}
+.topbar{
+  min-height:78px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{
+  width:53px;height:53px;
+  object-fit:contain;
+  border:1px solid #ddd;
+  border-radius:10px;
+  padding:3px;
+}
+.brand-name{font-weight:800;font-size:1.05rem;line-height:1.4}
+.brand-name small{
+  display:block;
+  direction:ltr;
+  text-align:right;
+  color:var(--gold-dark);
+  letter-spacing:2px;
+  font-size:.65rem;
+}
+.nav{display:flex;gap:20px;font-size:.88rem}
+.nav a:hover{color:var(--gold-dark)}
+
+.breadcrumb{
+  padding:22px 0 8px;
+  color:var(--muted);
+  font-size:.83rem;
+}
+.breadcrumb a{color:var(--gold-dark)}
+.main{padding:20px 0 55px}
+.track-layout{
+  display:grid;
+  grid-template-columns:minmax(280px,420px) minmax(0,1fr);
+  gap:38px;
+  align-items:center;
+  padding:28px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:#fff;
+  box-shadow:var(--shadow);
+}
+.cover-area{
+  width:100%;
+  aspect-ratio:1/1;
+  overflow:hidden;
+  border-radius:17px;
+  background:linear-gradient(145deg,#f0eee8,#fafafa);
+  border:1px solid #e7e2d7;
+  display:grid;
+  place-items:center;
+}
+.cover-area img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.cover-placeholder{font-size:5rem;color:var(--gold)}
+.info{min-width:0}
+.kicker{
+  color:var(--gold-dark);
+  font-size:.78rem;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+h1{
+  margin:10px 0 0;
+  font-size:clamp(2rem,4vw,3rem);
+  line-height:1.5;
+}
+.artist{
+  color:var(--gold-dark);
+  font-size:1.15rem;
+  font-weight:bold;
+  margin-top:3px;
+}
+.latin{
+  direction:ltr;
+  text-align:right;
+  color:#777;
+  font-size:.85rem;
+}
+.divider{
+  width:65px;
+  height:3px;
+  background:var(--gold);
+  border-radius:5px;
+  margin:20px 0 14px;
+}
+.description{
+  color:#555;
+  font-size:.94rem;
+  white-space:pre-wrap;
+  margin:0 0 22px;
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  border:1px solid #171717;
+  background:#171717;
+  color:white;
+  border-radius:12px;
+  padding:12px 19px;
+  font-weight:bold;
+  cursor:pointer;
+  min-width:145px;
+}
+.btn:hover{background:var(--gold-dark);border-color:var(--gold-dark)}
+.btn.secondary{
+  background:white;
+  color:var(--gold-dark);
+  border-color:var(--gold);
+}
+.btn:disabled{opacity:.55;cursor:wait}
+.player-box{
+  margin-top:25px;
+  padding:20px;
+  background:#faf8f3;
+  border:1px solid #e4d8bd;
+  border-radius:16px;
+}
+.player-box h2{font-size:1rem;margin:0 0 12px}
+audio{width:100%;display:block}
+.status{
+  margin-top:15px;
+  color:var(--muted);
+  font-size:.85rem;
+  min-height:25px;
+}
+.back-link{
+  display:inline-block;
+  margin-top:25px;
+  color:var(--gold-dark);
+  font-weight:bold;
+}
+.footer{
+  border-top:1px solid var(--line);
+  padding:25px 0;
+  color:#666;
+  font-size:.83rem;
+}
+.footer-inner{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.footer strong{color:#171717}
+
+@media(max-width:760px){
+  .topbar{min-height:68px}
+  .nav{gap:12px;font-size:.8rem}
+  .track-layout{
+    grid-template-columns:1fr;
+    gap:22px;
+    padding:15px;
+    border-radius:18px;
+  }
+  .cover-area{max-width:520px;margin:auto}
+  .info{padding:0 4px 8px}
+  h1{font-size:2rem}
+  .artist{font-size:1rem}
+  .btn{flex:1;min-width:0}
+}
+@media(max-width:420px){
+  .nav{gap:9px;font-size:.74rem}
+  .brand img{width:44px;height:44px}
+  .brand-name{font-size:.9rem}
+  .actions{flex-direction:column}
+  .btn{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="wrap topbar">
+    <a class="brand" href="../index.html">
+      <img src="../logo-rangenava.jpg" alt="لوگوی رنگ‌نوا">
+      <span class="brand-name">
+        رنگ‌نوا
+        <small>RANGENAVA</small>
+      </span>
+    </a>
+
+    <nav class="nav">
+      <a href="../index.html">خانه</a>
+      <a href="./">آرشیو موسیقی</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap main">
+
+  <div class="breadcrumb">
+    <a href="../index.html">خانه</a>
+    <span> ← </span>
+    <a href="./">آرشیو موسیقی</a>
+    <span> ← </span>
+    <span>صفحه آهنگ</span>
+  </div>
+
+  <section class="track-layout">
+
+    <div class="cover-area" id="coverArea">
+      <div class="cover-placeholder">♫</div>
+    </div>
+
+    <div class="info">
+      <div class="kicker">RANGENAVA MUSIC ARCHIVE</div>
+
+      <h1 id="trackTitle">در حال دریافت اطلاعات آهنگ...</h1>
+      <div class="artist" id="trackArtist"></div>
+      <div class="latin" id="trackLatin"></div>
+
+      <div class="divider"></div>
+
+      <p class="description" id="trackDescription">
+        لطفاً کمی صبر کنید...
+      </p>
+
+      <div class="actions">
+        <button class="btn" id="playButton" type="button">
+          ▶ پخش آهنگ
+        </button>
+
+        <button class="btn secondary" id="downloadButton" type="button">
+          ↓ دانلود MP3
+        </button>
+      </div>
+
+      <div class="status" id="statusMessage"></div>
+    </div>
+
+  </section>
+
+  <section class="player-box" id="playerBox">
+    <h2 id="nowPlaying">پخش‌کننده موسیقی رنگ‌نوا</h2>
+    <audio id="audioPlayer" controls controlsList="nodownload" preload="none"></audio>
+  </section>
+
+  <a class="back-link" href="./">← بازگشت به آرشیو موسیقی</a>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <strong>رنگ‌نوا | Rangenava</strong>
+    <span>دنیای موسیقی، شعر و فرهنگ</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../rangenava-config.js"></script>
+
+<script>
+(function(){
+"use strict";
+
+/*
+  شناسه آهنگ زمونه.
+  برای آهنگ‌های دیگر، صفحه از شناسه‌ای که در آدرس قرار می‌گیرد استفاده می‌کند.
+*/
+const DEFAULT_TRACK_ID = "5456d30c-bfd4-4ac9-add1-34ac10dae4b5";
+
+const params = new URLSearchParams(window.location.search);
+const trackId = params.get("id") || DEFAULT_TRACK_ID;
+
+const titleBox = document.getElementById("trackTitle");
+const artistBox = document.getElementById("trackArtist");
+const latinBox = document.getElementById("trackLatin");
+const descriptionBox = document.getElementById("trackDescription");
+const coverArea = document.getElementById("coverArea");
+const statusBox = document.getElementById("statusMessage");
+const playButton = document.getElementById("playButton");
+const downloadButton = document.getElementById("downloadButton");
+const audio = document.getElementById("audioPlayer");
+const nowPlaying = document.getElementById("nowPlaying");
+
+let client = null;
+let track = null;
+let artistNames = [];
+let artistLatinNames = [];
+let coverUrl = "";
+let audioUrl = "";
+let writerPromise = null;
+
+function firstValue(object, fields){
+  for(const field of fields){
+    const value = object && object[field];
+    if(value !== undefined && value !== null && String(value).trim()){
+      return String(value).trim();
+    }
+  }
+  return "";
+}
+
+function setStatus(message){
+  statusBox.textContent = message || "";
+}
+
+function getLatinTitle(){
+  const existing = firstValue(track,[
+    "title_en","english_title","title_latin","latin_title"
+  ]);
+  if(existing) return existing;
+
+  if(track && String(track.title).trim() === "زمونه"){
+    return "Zamouneh";
+  }
+
+  return track ? track.title : "";
+}
+
+function getArtistText(){
+  return artistNames.length
+    ? artistNames.join("، ")
+    : "نام هنرمند ثبت نشده";
+}
+
+function getArtistLatinText(){
+  return artistLatinNames.length
+    ? artistLatinNames.join(", ")
+    : (String(getArtistText()).includes("هایده") ? "Hayedeh" : getArtistText());
+}
+
+async function loadArtists(){
+  artistNames = [];
+  artistLatinNames = [];
+
+  const {data:links,error} = await client
+    .from("track_artists")
+    .select("track_id,artist_id,role")
+    .eq("track_id",track.id);
+
+  if(error) throw error;
+
+  const ids = [...new Set((links || [])
+    .map(item => item.artist_id)
+    .filter(Boolean))];
+
+  if(!ids.length){
+    artistNames = ["هایده"];
+    artistLatinNames = ["Hayedeh"];
+    return;
+  }
+
+  const {data:artists,error:artistError} = await client
+    .from("artists")
+    .select("*")
+    .in("id",ids);
+
+  if(artistError) throw artistError;
+
+  (artists || []).forEach(artist => {
+    const name = firstValue(artist,[
+      "stage_name","name","full_name","artist_name",
+      "display_name","name_fa","full_name_fa","title"
+    ]);
+
+    const latin = firstValue(artist,[
+      "stage_name_en","name_en","full_name_en",
+      "artist_name_en","display_name_en",
+      "name_latin","full_name_latin","title_en"
+    ]);
+
+    if(name && !artistNames.includes(name)){
+      artistNames.push(name);
+    }
+    if(latin && !artistLatinNames.includes(latin)){
+      artistLatinNames.push(latin);
+    }
+  });
+
+  if(!artistNames.length){
+    artistNames = ["هایده"];
+    artistLatinNames = ["Hayedeh"];
+  }
+}
+
+async function getCover(){
+  const {data,error} = await client.functions.invoke(
+    "get-track-cover",
+    {body:{trackId:track.id}}
+  );
+
+  if(error) throw error;
+  if(!data || !data.coverUrl){
+    throw new Error("لینک تصویر جلد دریافت نشد.");
+  }
+
+  return data.coverUrl;
+}
+
+async function getAudio(){
+  const {data,error} = await client.functions.invoke(
+    "get-track-audio",
+    {body:{trackId:track.id}}
+  );
+
+  if(error) throw error;
+  if(!data || !data.audioUrl){
+    throw new Error("لینک فایل صوتی دریافت نشد.");
+  }
+
+  return data.audioUrl;
+}
+
+async function showCover(){
+  try{
+    coverUrl = await getCover();
+
+    const image = document.createElement("img");
+    image.alt = "جلد آهنگ " + track.title;
+    image.src = coverUrl;
+
+    image.onerror = function(){
+      coverArea.innerHTML = '<div class="cover-placeholder">♫</div>';
+    };
+
+    coverArea.replaceChildren(image);
+  }catch(error){
+    console.error("Cover error:",error);
+    coverArea.innerHTML = '<div class="cover-placeholder">♫</div>';
+    setStatus("تصویر جلد در حال حاضر قابل دریافت نیست.");
+  }
+}
+
+async function playTrack(){
+  playButton.disabled = true;
+  playButton.textContent = "در حال آماده‌سازی...";
+
+  try{
+    audioUrl = await getAudio();
+    audio.pause();
+    audio.src = audioUrl;
+    audio.load();
+
+    nowPlaying.textContent =
+      "اکنون در حال پخش: " + track.title + " — " + getArtistText();
+
+    await audio.play();
+
+    playButton.textContent = "▶ در حال پخش";
+    setStatus("");
+  }catch(error){
+    console.error("Playback error:",error);
+    playButton.textContent = "▶ پخش آهنگ";
+    setStatus("پخش آهنگ انجام نشد. لطفاً دوباره تلاش کن.");
+  }finally{
+    playButton.disabled = false;
+  }
+}
+
+async function getID3Writer(){
+  if(!writerPromise){
+    writerPromise = import(
+      "https://cdn.jsdelivr.net/npm/browser-id3-writer@6.4.0/dist/browser-id3-writer.mjs"
+    ).then(module => {
+      const Writer = module.default || module.ID3Writer;
+      if(!Writer) throw new Error("کتابخانه ثبت اطلاعات MP3 بارگذاری نشد.");
+      return Writer;
+    }).catch(error => {
+      writerPromise = null;
+      throw error;
+    });
+  }
+
+  return writerPromise;
+}
+
+async function downloadTrack(){
+  downloadButton.disabled = true;
+  downloadButton.textContent = "در حال آماده‌سازی فایل...";
+
+  try{
+    const [soundUrl, imageUrl] = await Promise.all([
+      getAudio(),
+      getCover()
+    ]);
+
+    const [soundResponse,imageResponse] = await Promise.all([
+      fetch(soundUrl),
+      fetch(imageUrl)
+    ]);
+
+    if(!soundResponse.ok || !imageResponse.ok){
+      throw new Error("دریافت فایل صوتی یا تصویر جلد ناموفق بود.");
+    }
+
+    const soundBuffer = await soundResponse.arrayBuffer();
+    const imageBlob = await imageResponse.blob();
+
+    if(soundBuffer.byteLength < 1000){
+      throw new Error("فایل صوتی معتبر نیست.");
+    }
+
+    const bitmap = await createImageBitmap(imageBlob);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#FFFFFF";
+    context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(bitmap,0,0);
+    bitmap.close();
+
+    const jpegBlob = await new Promise((resolve,reject) => {
+      canvas.toBlob(blob => {
+        if(blob) resolve(blob);
+        else reject(new Error("آماده‌سازی جلد ناموفق بود."));
+      },"image/jpeg",0.92);
+    });
+
+    const coverBuffer = await jpegBlob.arrayBuffer();
+    const ID3Writer = await getID3Writer();
+    const writer = new ID3Writer(soundBuffer);
+
+    const latinTitle = getLatinTitle();
+    const persianArtist = getArtistText();
+    const latinArtist = getArtistLatinText();
+
+    writer.setFrame("TIT2",track.title + " (" + latinTitle + ")");
+    writer.setFrame("TPE1",[
+      persianArtist + " (" + latinArtist + ")"
+    ]);
+    writer.setFrame("TPUB","رنگ‌نوا | Rangenava");
+    writer.setFrame(
+      "WOAS",
+      "https://rangenava.github.io/rangenava/music/track.html?id=" +
+      encodeURIComponent(track.id)
+    );
+
+    writer.setFrame("APIC",{
+      type:3,
+      data:coverBuffer,
+      description:"Rangenava Official Cover"
+    });
+
+    writer.addTag();
+
+    const finalBlob = writer.getBlob();
+
+    if(!finalBlob || finalBlob.size < 1000){
+      throw new Error("ساخت فایل MP3 نهایی ناموفق بود.");
+    }
+
+    const safeTitle = latinTitle.replace(/[^a-zA-Z0-9_-]/g,"-");
+    const safeArtist = latinArtist.replace(/[^a-zA-Z0-9_-]/g,"-");
+    const fileName = safeTitle + "-" + safeArtist + "-Rangenava.mp3";
+
+    const objectUrl = URL.createObjectURL(finalBlob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(objectUrl),60000);
+
+    downloadButton.textContent = "✓ فایل آماده شد";
+    setStatus("دانلود فایل همراه با مشخصات و تصویر جلد آغاز شد.");
+
+  }catch(error){
+    console.error("Download error:",error);
+    setStatus(
+      "دانلود کامل نشد: " + (error.message || "خطای نامشخص")
+    );
+    downloadButton.textContent = "↓ دانلود MP3";
+  }finally{
+    setTimeout(() => {
+      downloadButton.disabled = false;
+      downloadButton.textContent = "↓ دانلود MP3";
+    },2500);
+  }
+}
+
+async function init(){
+  try{
+    const config = window.RANGENAVA_CONFIG;
+
+    if(!config || !config.url ||
+      !(config.anonKey || config.publishableKey || config.publishable_key)){
+      throw new Error("تنظیمات Supabase پیدا نشد.");
+    }
+
+    if(!window.supabase){
+      throw new Error("کتابخانه Supabase بارگذاری نشده است.");
+    }
+
+    const key =
+      config.anonKey ||
+      config.publishableKey ||
+      config.publishable_key;
+
+    client = window.supabase.createClient(config.url,key);
+
+    const {data,error} = await client
+      .from("tracks")
+      .select("id,title,slug,description,duration_seconds,cover_url")
+      .eq("id",trackId)
+      .maybeSingle();
+
+    if(error) throw error;
+    if(!data) throw new Error("این آهنگ در آرشیو پیدا نشد.");
+
+    track = data;
+
+    await loadArtists();
+
+    titleBox.textContent = track.title || "بدون عنوان";
+    artistBox.textContent = getArtistText();
+    latinBox.textContent = getLatinTitle() + " | " + getArtistLatinText();
+    descriptionBox.textContent =
+      track.description || "این اثر را در آرشیو موسیقی رنگ‌نوا بشنوید.";
+
+    document.title = track.title + " | " + getArtistText() + " | رنگ‌نوا";
+
+    nowPlaying.textContent =
+      "پخش‌کننده موسیقی رنگ‌نوا — " + track.title;
+
+    playButton.addEventListener("click",playTrack);
+    downloadButton.addEventListener("click",downloadTrack);
+
+    showCover();
+
+    setStatus("اطلاعات آهنگ با موفقیت دریافت شد.");
+
+  }catch(error){
+    console.error("Track page error:",error);
+    titleBox.textContent = "آهنگ پیدا نشد";
+    artistBox.textContent = "";
+    descriptionBox.textContent =
+      "دریافت اطلاعات این آهنگ با مشکل روبه‌رو شد. لطفاً دوباره تلاش کن.";
+    setStatus(error.message || "خطای نامشخص");
+    playButton.disabled = true;
+    downloadButton.disabled = true;
+  }
+}
+
+init();
+
+})();
+</script>
+
+</body>
+</html>
