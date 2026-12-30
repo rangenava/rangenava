@@ -211,7 +211,7 @@ section{padding:28px 0}
     <div id="rnMusicArchive" class="archive-grid"></div>
     <div id="rnPlayerBox" class="player">
       <p id="rnNowPlaying">در حال پخش</p>
-      <audio id="rnAudioPlayer" controls controlsList="nodownload" preload="none"></audio>
+      <audio id="rnAudioPlayer" controls controlsList="nodownload" preload="auto"></audio>
     </div>
   </section>
 </main>
@@ -246,6 +246,7 @@ let client=null;
 let allTracks=[];
 let activeFilter="all";
 let coverPromises=new Map();
+let audioPromises=new Map();
 let id3WriterPromise=null;
 let coverObserver=null;
 let coverQueue=[];
@@ -372,10 +373,35 @@ async function getCoverUrl(trackId){
 }
 
 async function getAudioUrl(trackId){
-  const {data,error}=await client.functions.invoke("get-track-audio",{body:{trackId:trackId}});
-  if(error) throw error;
-  if(!data?.audioUrl) throw new Error("لینک فایل صوتی دریافت نشد.");
-  return data.audioUrl;
+  if(audioPromises.has(trackId)) return audioPromises.get(trackId);
+
+  const promise=(async()=>{
+    const {data,error}=await client.functions.invoke("get-track-audio",{body:{trackId:trackId}});
+    if(error) throw error;
+    if(!data?.audioUrl) throw new Error("لینک فایل صوتی دریافت نشد.");
+    return data.audioUrl;
+  })();
+
+  audioPromises.set(trackId,promise);
+  try{
+    return await promise;
+  }catch(error){
+    audioPromises.delete(trackId);
+    throw error;
+  }
+}
+
+function prepareAudio(track){
+  if(!track || track._audioPreparing || track._audioReady) return;
+  track._audioPreparing=true;
+
+  getAudioUrl(track.id).then(url=>{
+    track._audioUrl=url;
+    track._audioReady=true;
+  }).catch(error=>{
+    track._audioPreparing=false;
+    console.warn("Audio preloading failed:",track.title,error);
+  });
 }
 
 async function playTrack(track,button){
@@ -556,7 +582,7 @@ async function downloadTrack(track,button){
   }
 }
 
-/* نمایش جلد فقط زمانی که کارت به محدوده دید نزدیک شود */
+/* بارگذاری جلدها با صف کنترل‌شده */
 function updateCardCover(track){
   const card=document.getElementById("rn-track-"+track.id);
   if(!card || !track._coverUrl) return;
@@ -593,6 +619,7 @@ function processCoverQueue(){
     const track=coverQueue.shift();
     if(!track || track._coverRequested) continue;
 
+    track._coverQueued=false;
     track._coverRequested=true;
     activeCoverLoads++;
 
@@ -604,8 +631,8 @@ function processCoverQueue(){
 }
 
 function requestCover(track){
-  if(!track || track._coverRequested || !track.cover_url) return;
-  track._coverRequested=true;
+  if(!track || track._coverRequested || track._coverQueued || !track.cover_url) return;
+  track._coverQueued=true;
   coverQueue.push(track);
   processCoverQueue();
 }
@@ -622,7 +649,10 @@ function observeCardCovers(){
     entries.forEach(entry=>{
       if(!entry.isIntersecting) return;
       const track=allTracks.find(item=>item.id===entry.target.dataset.trackId);
-      if(track) requestCover(track);
+      if(track){
+        requestCover(track);
+        prepareAudio(track);
+      }
       coverObserver.unobserve(entry.target);
     });
   },{
@@ -736,11 +766,14 @@ async function loadMusic(){
       return;
     }
 
-    allTracks=tracks.map(track=>({...track,artists:[],genres:[],_coverUrl:"",_coverRequested:false}));
+    allTracks=tracks.map(track=>({...track,artists:[],genres:[],_coverUrl:"",_coverRequested:false,_coverQueued:false,_audioUrl:"",_audioPreparing:false,_audioReady:false}));
 
     /* نمایش کارت‌ها بدون انتظار برای اطلاعات جانبی */
     renderTracks();
     statusBox.textContent=allTracks.length+" قطعه در آرشیو رنگ‌نوا";
+
+    /* آماده‌سازی آدرس صوتی اولین قطعه در پس‌زمینه */
+    if(allTracks.length) prepareAudio(allTracks[0]);
 
     /* دریافت اطلاعات هنرمندان و ژانرها در پس‌زمینه */
     loadArtistData(allTracks).then(relations=>{
