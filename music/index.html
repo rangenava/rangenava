@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -83,11 +82,13 @@ section{padding:28px 0}
 .track-artist{color:var(--gold2);font-size:1.05rem;font-weight:bold;margin-top:2px}
 .track-divider{width:55px;height:2px;background:var(--gold);margin:17px 0 12px;border-radius:5px}
 .track-description{color:var(--muted);font-size:.88rem;line-height:2;margin:0 0 20px}
-.track-actions{display:flex;gap:10px;width:100%}
-.track-button{flex:1;min-width:0;border:1px solid #171717;border-radius:12px;background:#171717;color:#fff;padding:13px 12px;cursor:pointer;font-weight:bold;font-size:.9rem;transition:background .2s,transform .2s}
+.track-actions{display:flex;gap:10px;width:100%;flex-wrap:wrap}
+.track-button{flex:1;min-width:0;border:1px solid #171717;border-radius:12px;background:#171717;color:#fff;padding:13px 12px;cursor:pointer;font-weight:bold;font-size:.9rem;transition:background .2s,transform .2s;text-align:center}
 .track-button:hover{background:var(--gold2);border-color:var(--gold2);transform:translateY(-2px)}
 .track-button.download-button{background:#fff;color:var(--gold2);border-color:#b08a45}
 .track-button.download-button:hover{background:#faf7f0}
+.track-button.detail-button{background:#fff;color:#171717;border-color:#bbb}
+.track-button.detail-button:hover{background:#faf7f0;border-color:var(--gold)}
 .track-button:disabled{opacity:.6;cursor:wait;transform:none}
 .player{display:none;margin:28px auto 0;max-width:780px;padding:22px;border:1px solid #d8c69f;border-radius:17px;background:#faf8f3;box-shadow:var(--shadow)}
 .player p{margin:0 0 12px;font-weight:bold;color:#242424}
@@ -246,6 +247,10 @@ let allTracks=[];
 let activeFilter="all";
 let coverPromises=new Map();
 let id3WriterPromise=null;
+let coverObserver=null;
+let coverQueue=[];
+let activeCoverLoads=0;
+const MAX_PARALLEL_COVERS=3;
 
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,function(c){
@@ -394,7 +399,6 @@ async function playTrack(track,button){
   }finally{button.disabled=false;}
 }
 
-/* حذف تگ‌های قدیمی ID3v1 و APEv2 از انتهای فایل */
 function removeLegacyTags(arrayBuffer){
   const bytes=new Uint8Array(arrayBuffer);
   let end=bytes.length;
@@ -420,7 +424,6 @@ function removeLegacyTags(arrayBuffer){
   return arrayBuffer.slice(0,end);
 }
 
-/* دریافت جلد و تبدیل آن به JPEG برای قرارگیری در تگ APIC */
 async function fetchCoverArrayBuffer(track){
   const coverUrl=await getCoverUrl(track.id);
   track._coverUrl=coverUrl;
@@ -553,11 +556,12 @@ async function downloadTrack(track,button){
   }
 }
 
+/* نمایش جلد فقط زمانی که کارت به محدوده دید نزدیک شود */
 function updateCardCover(track){
   const card=document.getElementById("rn-track-"+track.id);
   if(!card || !track._coverUrl) return;
   const wrap=card.querySelector(".track-cover-wrap");
-  if(!wrap) return;
+  if(!wrap || wrap.dataset.loaded==="true") return;
 
   const image=document.createElement("img");
   image.className="track-cover";
@@ -567,19 +571,68 @@ function updateCardCover(track){
   image.addEventListener("error",()=>{
     wrap.innerHTML='<div class="cover-placeholder">♫</div>';
   },{once:true});
+
   image.src=track._coverUrl;
+  wrap.dataset.loaded="true";
   wrap.replaceChildren(image);
 }
 
-function loadTrackCover(track){
-  if(!track.cover_url) return Promise.resolve();
-  return getCoverUrl(track.id).then(url=>{
+async function loadTrackCover(track){
+  if(!track.cover_url) return;
+  try{
+    const url=await getCoverUrl(track.id);
     track._coverUrl=url;
     updateCardCover(track);
-    return url;
-  }).catch(error=>{
+  }catch(error){
     console.error("Cover loading failed:",track.title,error);
-    throw error;
+  }
+}
+
+function processCoverQueue(){
+  while(activeCoverLoads<MAX_PARALLEL_COVERS && coverQueue.length){
+    const track=coverQueue.shift();
+    if(!track || track._coverRequested) continue;
+
+    track._coverRequested=true;
+    activeCoverLoads++;
+
+    loadTrackCover(track).finally(()=>{
+      activeCoverLoads--;
+      processCoverQueue();
+    });
+  }
+}
+
+function requestCover(track){
+  if(!track || track._coverRequested || !track.cover_url) return;
+  track._coverRequested=true;
+  coverQueue.push(track);
+  processCoverQueue();
+}
+
+function observeCardCovers(){
+  if(coverObserver) coverObserver.disconnect();
+
+  if(!("IntersectionObserver" in window)){
+    allTracks.forEach(requestCover);
+    return;
+  }
+
+  coverObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(!entry.isIntersecting) return;
+      const track=allTracks.find(item=>item.id===entry.target.dataset.trackId);
+      if(track) requestCover(track);
+      coverObserver.unobserve(entry.target);
+    });
+  },{
+    root:null,
+    rootMargin:"350px 0px",
+    threshold:0.01
+  });
+
+  archive.querySelectorAll(".track-card").forEach(card=>{
+    coverObserver.observe(card);
   });
 }
 
@@ -594,6 +647,9 @@ function createCard(track,index){
   const card=document.createElement("article");
   card.className="track-card";
   card.id="rn-track-"+track.id;
+  card.dataset.trackId=track.id;
+
+  const detailUrl="./track.html?id="+encodeURIComponent(track.id);
 
   card.innerHTML=`
     <div class="track-cover-wrap"><div class="cover-placeholder">♫</div></div>
@@ -606,12 +662,14 @@ function createCard(track,index){
       <div class="track-actions">
         <button class="track-button play-button" type="button">▶ پخش آهنگ</button>
         <button class="track-button download-button" type="button">↓ دانلود MP3</button>
+        <a class="track-button detail-button" href="${detailUrl}">صفحه اختصاصی آهنگ ↗</a>
       </div>
     </div>
   `;
 
   const playButton=card.querySelector(".play-button");
   const downloadButton=card.querySelector(".download-button");
+
   playButton.addEventListener("click",()=>playTrack(track,playButton));
   downloadButton.addEventListener("click",()=>downloadTrack(track,downloadButton));
 
@@ -619,6 +677,7 @@ function createCard(track,index){
     const placeholder=card.querySelector(".cover-placeholder");
     if(placeholder) placeholder.style.background="#f3efe6";
   }
+
   return card;
 }
 
@@ -634,10 +693,14 @@ function renderTracks(){
   }
 
   statusBox.textContent=filtered.length+" قطعه در این بخش";
+
   filtered.forEach((track,index)=>{
-    archive.appendChild(createCard(track,index));
+    const card=createCard(track,index);
+    archive.appendChild(card);
     if(track._coverUrl) updateCardCover(track);
   });
+
+  observeCardCovers();
 }
 
 categoryButtons.forEach(button=>{
@@ -673,12 +736,14 @@ async function loadMusic(){
       return;
     }
 
-    allTracks=tracks.map(track=>({...track,artists:[],genres:[],_coverUrl:""}));
+    allTracks=tracks.map(track=>({...track,artists:[],genres:[],_coverUrl:"",_coverRequested:false}));
 
+    /* نمایش کارت‌ها بدون انتظار برای اطلاعات جانبی */
     renderTracks();
     statusBox.textContent=allTracks.length+" قطعه در آرشیو رنگ‌نوا";
 
-    const relationsTask=loadArtistData(allTracks).then(relations=>{
+    /* دریافت اطلاعات هنرمندان و ژانرها در پس‌زمینه */
+    loadArtistData(allTracks).then(relations=>{
       allTracks.forEach(track=>{
         const related=relations.get(track.id)||{artists:[],genres:[]};
         track.artists=related.artists;
@@ -686,12 +751,10 @@ async function loadMusic(){
         updateCardArtist(track);
       });
       if(activeFilter!=="all") renderTracks();
+    }).catch(error=>{
+      console.error("Relations loading error:",error);
     });
 
-    const coverTasks=allTracks.map(track=>loadTrackCover(track));
-    await Promise.allSettled([relationsTask,...coverTasks]);
-
-    statusBox.textContent=allTracks.length+" قطعه در این بخش";
   }catch(error){
     console.error("Music archive error:",error);
     statusBox.textContent="دریافت آرشیو موسیقی با خطا روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.";
