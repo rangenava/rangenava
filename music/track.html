@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -316,10 +315,6 @@ audio{width:100%;display:block}
 (function(){
 "use strict";
 
-/*
-  شناسه آهنگ زمونه.
-  برای آهنگ‌های دیگر، صفحه از شناسه‌ای که در آدرس قرار می‌گیرد استفاده می‌کند.
-*/
 const DEFAULT_TRACK_ID = "5456d30c-bfd4-4ac9-add1-34ac10dae4b5";
 
 const params = new URLSearchParams(window.location.search);
@@ -471,6 +466,9 @@ async function showCover(){
 
     const image = document.createElement("img");
     image.alt = "جلد آهنگ " + track.title;
+    image.decoding = "async";
+    image.loading = "eager";
+    image.fetchPriority = "high";
     image.src = coverUrl;
 
     image.onerror = function(){
@@ -481,7 +479,6 @@ async function showCover(){
   }catch(error){
     console.error("Cover error:",error);
     coverArea.innerHTML = '<div class="cover-placeholder">♫</div>';
-    setStatus("تصویر جلد در حال حاضر قابل دریافت نیست.");
   }
 }
 
@@ -667,23 +664,45 @@ async function init(){
 
     track = data;
 
-    await loadArtists();
-
+    // نمایش فوری اطلاعات اصلی آهنگ
     titleBox.textContent = track.title || "بدون عنوان";
-    artistBox.textContent = getArtistText();
-    latinBox.textContent = getLatinTitle() + " | " + getArtistLatinText();
+    artistBox.textContent = "در حال دریافت نام هنرمند...";
+    latinBox.textContent = getLatinTitle();
     descriptionBox.textContent =
       track.description || "این اثر را در آرشیو موسیقی رنگ‌نوا بشنوید.";
 
-    document.title = track.title + " | " + getArtistText() + " | رنگ‌نوا";
-
+    document.title = track.title + " | رنگ‌نوا";
     nowPlaying.textContent =
       "پخش‌کننده موسیقی رنگ‌نوا — " + track.title;
 
+    // فعال‌سازی زودتر دکمه‌ها
     playButton.addEventListener("click",playTrack);
     downloadButton.addEventListener("click",downloadTrack);
 
-    showCover();
+    setStatus("اطلاعات آهنگ دریافت شد؛ در حال بارگذاری جلد و هنرمند...");
+
+    // دریافت هم‌زمان جلد و اطلاعات هنرمند
+    const artistTask = loadArtists().then(() => {
+      artistBox.textContent = getArtistText();
+      latinBox.textContent =
+        getLatinTitle() + " | " + getArtistLatinText();
+
+      document.title =
+        track.title + " | " + getArtistText() + " | رنگ‌نوا";
+
+      nowPlaying.textContent =
+        "پخش‌کننده موسیقی رنگ‌نوا — " +
+        track.title + " — " + getArtistText();
+
+    }).catch(error => {
+      console.error("Artist loading error:",error);
+      artistBox.textContent = "نام هنرمند در دسترس نیست";
+      latinBox.textContent = getLatinTitle();
+    });
+
+    const coverTask = showCover();
+
+    await Promise.allSettled([artistTask,coverTask]);
 
     setStatus("اطلاعات آهنگ با موفقیت دریافت شد.");
 
