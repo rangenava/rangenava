@@ -1,17 +1,14 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#FFFFFF">
-
 <title>آرشیو موسیقی | رنگ‌نوا</title>
 <meta name="description" content="آرشیو موسیقی رنگ‌نوا؛ کشف و شنیدن آثار موسیقی ایرانی و جهان.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://rangenava.github.io/rangenava/music/">
 <link rel="icon" type="image/jpeg" href="../logo-rangenava.jpg">
-
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fa_IR">
 <meta property="og:title" content="آرشیو موسیقی | رنگ‌نوا">
@@ -624,16 +621,45 @@ async function playTrack(track,button){
   }
 }
 
-/* حذف تگ قدیمی ID3v1 از انتهای فایل */
+/* حذف تگ‌های قدیمی ID3v1 و APEv2 از انتهای فایل */
 function removeLegacyTags(arrayBuffer){
   const bytes=new Uint8Array(arrayBuffer);
   let end=bytes.length;
 
+  // حذف تگ ID3v1
   if(end>=128 &&
-     bytes[end-128]===84 &&
-     bytes[end-127]===65 &&
-     bytes[end-126]===71){
+     bytes[end-128]===0x54 &&
+     bytes[end-127]===0x41 &&
+     bytes[end-126]===0x47){
     end-=128;
+  }
+
+  // حذف تگ APEv2
+  if(end>=32){
+    const footer=end-32;
+    const signature=String.fromCharCode(...bytes.slice(footer,footer+8));
+
+    if(signature==="APETAGEX"){
+      const tagSize=(
+        bytes[footer+12] |
+        (bytes[footer+13]<<8) |
+        (bytes[footer+14]<<16) |
+        (bytes[footer+15]<<24)
+      )>>>0;
+
+      if(tagSize>=32 && tagSize<=end){
+        let start=end-tagSize;
+
+        // حذف Header احتمالی APEv2
+        if(start>=32){
+          const header=start-32;
+          const headerSignature=String.fromCharCode(...bytes.slice(header,header+8));
+          if(headerSignature==="APETAGEX") start-=32;
+        }
+
+        end=start;
+      }
+    }
   }
 
   return arrayBuffer.slice(0,end);
@@ -686,9 +712,15 @@ async function downloadTrack(track,button){
   button.disabled=true;
 
   try{
-    button.textContent="در حال دریافت آهنگ...";
+    button.textContent="در حال دریافت آهنگ و جلد...";
 
-    const audioUrl=await getAudioUrl(track.id);
+    // دریافت لینک صوت و تصویر جلد به‌صورت هم‌زمان
+    const [audioUrl,cover]=await Promise.all([
+      getAudioUrl(track.id),
+      fetchCoverArrayBuffer(track)
+    ]);
+
+    button.textContent="در حال دریافت فایل صوتی...";
     const audioResponse=await fetch(audioUrl,{cache:"no-store"});
 
     if(!audioResponse.ok){
@@ -701,12 +733,10 @@ async function downloadTrack(track,button){
       throw new Error("فایل صوتی دریافت‌شده معتبر نیست.");
     }
 
-    button.textContent="در حال دریافت جلد رنگ‌نوا...";
-
-    const cover=await fetchCoverArrayBuffer(track);
+    // حذف تگ‌های قدیمی
     const cleanBuffer=removeLegacyTags(originalBuffer);
 
-    button.textContent="در حال ثبت مشخصات فایل...";
+    button.textContent="در حال ثبت مشخصات و جلد رنگ‌نوا...";
 
     const ID3Writer=await getID3Writer();
     const writer=new ID3Writer(cleanBuffer);
@@ -716,13 +746,15 @@ async function downloadTrack(track,button){
     const artistFa=getArtistNames(track);
     const artistLatin=getLatinArtistNames(track);
 
+    // نام قطعه و خواننده
     writer.setFrame("TIT2",titleFa+" ("+titleLatin+")");
     writer.setFrame("TPE1",[artistFa+" ("+artistLatin+")"]);
 
+    // ناشر و وب‌سایت
     writer.setFrame("TPUB","رنگ‌نوا | Rangenava");
-    writer.setFrame("TPE2","Rangenava");
     writer.setFrame("WOAS","https://rangenava.github.io/rangenava/music/");
 
+    // تصویر جلد داخل فایل MP3
     writer.setFrame("APIC",{
       type:3,
       data:cover.buffer,
@@ -795,15 +827,17 @@ function updateCardCover(track){
 }
 
 function loadTrackCover(track){
-  if(!track.cover_url) return;
+  if(!track.cover_url) return Promise.resolve();
 
-  getCoverUrl(track.id)
+  return getCoverUrl(track.id)
     .then(url=>{
       track._coverUrl=url;
       updateCardCover(track);
+      return url;
     })
     .catch(error=>{
       console.error("Cover loading failed:",track.title,error);
+      throw error;
     });
 }
 
