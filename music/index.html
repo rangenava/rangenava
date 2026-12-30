@@ -424,6 +424,8 @@ const categoryButtons=document.querySelectorAll("[data-filter]");
 let client=null;
 let allTracks=[];
 let activeFilter="all";
+let coverPromises=new Map();
+let id3WriterPromise=null;
 
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,function(c){
@@ -455,7 +457,6 @@ function getLatinArtistNames(track){
   const names=(track.artists||[]).map(item=>item.latin).filter(Boolean);
   if(names.length) return names.join(", ");
 
-  // اطلاعات لاتین شناخته‌شده برای قطعه فعلی آرشیو
   const persian=getArtistNames(track);
   if(normalizeText(persian).includes("هایده")) return "Hayedeh";
 
@@ -475,7 +476,7 @@ function matchesCategory(track,category){
 
   const text=normalizeText([
     track.title,track.description,
-    ...(track.genres||[]).map(item=>item.name)
+    ...(track.genres||[])
   ].join(" "));
 
   const rules={
@@ -496,89 +497,96 @@ async function loadArtistData(tracks){
   const trackIds=tracks.map(track=>track.id);
   if(!trackIds.length) return result;
 
-  try{
-    const {data:links,error}=await client.from("track_artists")
-      .select("track_id,artist_id,role").in("track_id",trackIds);
-    if(error) throw error;
+  const artistTask=(async()=>{
+    try{
+      const {data:links,error}=await client.from("track_artists")
+        .select("track_id,artist_id,role").in("track_id",trackIds);
+      if(error) throw error;
 
-    const artistIds=[...new Set((links||[]).map(item=>item.artist_id).filter(Boolean))];
-    let artists=[];
+      const artistIds=[...new Set((links||[]).map(item=>item.artist_id).filter(Boolean))];
+      if(!artistIds.length) return;
 
-    if(artistIds.length){
       const response=await client.from("artists").select("*").in("id",artistIds);
       if(response.error) throw response.error;
-      artists=response.data||[];
+
+      const artistMap=new Map();
+
+      (response.data||[]).forEach(artist=>{
+        const name=firstValue(artist,[
+          "stage_name","name","full_name","artist_name","display_name",
+          "name_fa","full_name_fa","title"
+        ]);
+        const latin=firstValue(artist,[
+          "stage_name_en","name_en","full_name_en","artist_name_en",
+          "display_name_en","name_latin","full_name_latin","title_en"
+        ]);
+        if(name) artistMap.set(artist.id,{name,latin});
+      });
+
+      (links||[]).forEach(link=>{
+        const artist=artistMap.get(link.artist_id);
+        const item=result.get(link.track_id);
+        if(item && artist && !item.artists.some(a=>a.name===artist.name)){
+          item.artists.push({...artist,role:link.role||""});
+        }
+      });
+    }catch(error){
+      console.error("Artist data error:",error);
     }
+  })();
 
-    const artistMap=new Map();
+  const genreTask=(async()=>{
+    try{
+      const {data:links,error}=await client.from("track_genres")
+        .select("*").in("track_id",trackIds);
+      if(error) throw error;
 
-    artists.forEach(artist=>{
-      const name=firstValue(artist,[
-        "stage_name","name","full_name","artist_name","display_name",
-        "name_fa","full_name_fa","title"
-      ]);
-      const latin=firstValue(artist,[
-        "stage_name_en","name_en","full_name_en","artist_name_en",
-        "display_name_en","name_latin","full_name_latin","title_en"
-      ]);
-      if(name) artistMap.set(artist.id,{name,latin});
-    });
+      const genreIds=[...new Set((links||[]).map(item=>item.genre_id).filter(Boolean))];
+      if(!genreIds.length) return;
 
-    (links||[]).forEach(link=>{
-      const artist=artistMap.get(link.artist_id);
-      const item=result.get(link.track_id);
-
-      if(item && artist && !item.artists.some(a=>a.name===artist.name)){
-        item.artists.push({
-          name:artist.name,
-          latin:artist.latin,
-          role:link.role||""
-        });
-      }
-    });
-  }catch(error){
-    console.error("Artist data error:",error);
-  }
-
-  try{
-    const {data:links,error}=await client.from("track_genres")
-      .select("*").in("track_id",trackIds);
-    if(error) throw error;
-
-    const genreIds=[...new Set((links||[]).map(item=>item.genre_id).filter(Boolean))];
-    let genres=[];
-
-    if(genreIds.length){
       const response=await client.from("genres").select("*").in("id",genreIds);
       if(response.error) throw response.error;
-      genres=response.data||[];
+
+      const genreMap=new Map();
+      (response.data||[]).forEach(genre=>{
+        const name=firstValue(genre,["name","title","genre_name","name_fa","title_fa"]);
+        if(name) genreMap.set(genre.id,name);
+      });
+
+      (links||[]).forEach(link=>{
+        const name=genreMap.get(link.genre_id);
+        const item=result.get(link.track_id);
+        if(item && name && !item.genres.includes(name)) item.genres.push(name);
+      });
+    }catch(error){
+      console.error("Genre data error:",error);
     }
+  })();
 
-    const genreMap=new Map();
-    genres.forEach(genre=>{
-      const name=firstValue(genre,["name","title","genre_name","name_fa","title_fa"]);
-      if(name) genreMap.set(genre.id,name);
-    });
-
-    (links||[]).forEach(link=>{
-      const name=genreMap.get(link.genre_id);
-      const item=result.get(link.track_id);
-      if(item && name && !item.genres.includes(name)) item.genres.push(name);
-    });
-  }catch(error){
-    console.error("Genre data error:",error);
-  }
-
+  await Promise.all([artistTask,genreTask]);
   return result;
 }
 
 async function getCoverUrl(trackId){
-  const {data,error}=await client.functions.invoke(
-    "get-track-cover",{body:{trackId:trackId}}
-  );
-  if(error) throw error;
-  if(!data?.coverUrl) throw new Error("لینک تصویر جلد دریافت نشد.");
-  return data.coverUrl;
+  if(coverPromises.has(trackId)) return coverPromises.get(trackId);
+
+  const promise=(async()=>{
+    const {data,error}=await client.functions.invoke(
+      "get-track-cover",{body:{trackId:trackId}}
+    );
+    if(error) throw error;
+    if(!data?.coverUrl) throw new Error("لینک تصویر جلد دریافت نشد.");
+    return data.coverUrl;
+  })();
+
+  coverPromises.set(trackId,promise);
+
+  try{
+    return await promise;
+  }catch(error){
+    coverPromises.delete(trackId);
+    throw error;
+  }
 }
 
 async function getAudioUrl(trackId){
@@ -616,13 +624,11 @@ async function playTrack(track,button){
   }
 }
 
-/* حذف تگ‌های قدیمی ID3v1 و APEv2 از انتهای فایل */
+/* حذف تگ قدیمی ID3v1 از انتهای فایل */
 function removeLegacyTags(arrayBuffer){
-  let buffer=arrayBuffer;
-  let bytes=new Uint8Array(buffer);
+  const bytes=new Uint8Array(arrayBuffer);
   let end=bytes.length;
 
-  // حذف تگ ID3v1
   if(end>=128 &&
      bytes[end-128]===84 &&
      bytes[end-127]===65 &&
@@ -630,59 +636,58 @@ function removeLegacyTags(arrayBuffer){
     end-=128;
   }
 
-  // حذف تگ APEv2 در صورت وجود
-  let changed=true;
-  while(changed && end>=32){
-    changed=false;
-    const start=end-32;
-    const signature=String.fromCharCode(
-      bytes[start],bytes[start+1],bytes[start+2],bytes[start+3],
-      bytes[start+4],bytes[start+5],bytes[start+6],bytes[start+7]
-    );
-
-    if(signature==="APETAGEX"){
-      const view=new DataView(buffer);
-      const tagSize=view.getUint32(start+12,true);
-      const flags=view.getUint32(start+20,true);
-      const hasHeader=(flags & 0x20000000)!==0;
-      const removeSize=tagSize+(hasHeader?32:0);
-
-      if(removeSize>0 && removeSize<=end){
-        end-=removeSize;
-        changed=true;
-      }
-    }
-  }
-
-  return buffer.slice(0,end);
+  return arrayBuffer.slice(0,end);
 }
 
 async function fetchCoverArrayBuffer(track){
-  let coverUrl=track._coverUrl;
-
-  if(!coverUrl){
-    coverUrl=await getCoverUrl(track.id);
-    track._coverUrl=coverUrl;
-  }
+  const coverUrl=await getCoverUrl(track.id);
+  track._coverUrl=coverUrl;
 
   const response=await fetch(coverUrl,{cache:"no-store"});
   if(!response.ok) throw new Error("دریافت تصویر جلد با خطا روبه‌رو شد.");
 
   const blob=await response.blob();
-  if(!blob.type.startsWith("image/")){
-    throw new Error("فایل دریافت‌شده تصویر معتبر نیست.");
+  const buffer=await blob.arrayBuffer();
+  const bytes=new Uint8Array(buffer);
+
+  const isJpeg=bytes.length>3 &&
+    bytes[0]===0xFF && bytes[1]===0xD8 && bytes[2]===0xFF;
+
+  const isPng=bytes.length>8 &&
+    bytes[0]===0x89 && bytes[1]===0x50 &&
+    bytes[2]===0x4E && bytes[3]===0x47;
+
+  if(!isJpeg && !isPng){
+    throw new Error("تصویر جلد دریافتی JPEG یا PNG معتبر نیست.");
   }
 
-  return await blob.arrayBuffer();
+  return {buffer,mime:isJpeg?"image/jpeg":"image/png"};
+}
+
+async function getID3Writer(){
+  if(!id3WriterPromise){
+    id3WriterPromise=import(
+      "https://cdn.jsdelivr.net/npm/browser-id3-writer@6.4.0/dist/browser-id3-writer.mjs"
+    ).then(module=>{
+      const Writer=module.default || module.ID3Writer;
+      if(!Writer) throw new Error("کتابخانه ثبت اطلاعات MP3 بارگذاری نشد.");
+      return Writer;
+    }).catch(error=>{
+      id3WriterPromise=null;
+      throw error;
+    });
+  }
+
+  return id3WriterPromise;
 }
 
 async function downloadTrack(track,button){
   const oldText=button.textContent;
   button.disabled=true;
-  button.textContent="در حال آماده‌سازی فایل...";
 
   try{
-    // دریافت فایل صوتی اصلی
+    button.textContent="در حال دریافت آهنگ...";
+
     const audioUrl=await getAudioUrl(track.id);
     const audioResponse=await fetch(audioUrl,{cache:"no-store"});
 
@@ -696,23 +701,14 @@ async function downloadTrack(track,button){
       throw new Error("فایل صوتی دریافت‌شده معتبر نیست.");
     }
 
-    // دریافت اجباری جلد اختصاصی
     button.textContent="در حال دریافت جلد رنگ‌نوا...";
-    const coverBuffer=await fetchCoverArrayBuffer(track);
 
-    // حذف تگ‌های قدیمی انتهای فایل
+    const cover=await fetchCoverArrayBuffer(track);
     const cleanBuffer=removeLegacyTags(originalBuffer);
 
-    button.textContent="در حال ثبت مشخصات رنگ‌نوا...";
+    button.textContent="در حال ثبت مشخصات فایل...";
 
-    // بارگذاری کتابخانه نوشتن تگ‌های ID3
-    const module=await import(
-      "https://cdn.jsdelivr.net/npm/browser-id3-writer@6.4.0/dist/browser-id3-writer.mjs"
-    );
-
-    const ID3Writer=module.default || module.ID3Writer;
-    if(!ID3Writer) throw new Error("کتابخانه ثبت اطلاعات MP3 بارگذاری نشد.");
-
+    const ID3Writer=await getID3Writer();
     const writer=new ID3Writer(cleanBuffer);
 
     const titleFa=track.title || "بدون عنوان";
@@ -722,15 +718,14 @@ async function downloadTrack(track,button){
 
     writer.setFrame("TIT2",titleFa+" ("+titleLatin+")");
     writer.setFrame("TPE1",[artistFa+" ("+artistLatin+")"]);
-    writer.setFrame("TALB","آرشیو موسیقی رنگ‌نوا | Rangenava Music Archive");
+
     writer.setFrame("TPUB","رنگ‌نوا | Rangenava");
     writer.setFrame("TPE2","Rangenava");
     writer.setFrame("WOAS","https://rangenava.github.io/rangenava/music/");
 
-    // تصویر جلد داخل فایل MP3
     writer.setFrame("APIC",{
       type:3,
-      data:coverBuffer,
+      data:cover.buffer,
       description:"Rangenava Official Cover"
     });
 
@@ -742,14 +737,13 @@ async function downloadTrack(track,button){
       throw new Error("ساخت فایل نهایی MP3 ناموفق بود.");
     }
 
-    // نام یکتا برای جلوگیری از نمایش نسخه قدیمی در حافظه گوشی
     const safeTitle=titleLatin.replace(/[^a-zA-Z0-9_-]/g,"-");
     const safeArtist=artistLatin.replace(/[^a-zA-Z0-9_-]/g,"-");
-    const fileName=
-      safeTitle+"-"+safeArtist+"-Rangenava-"+Date.now()+".mp3";
+    const fileName=safeTitle+"-"+safeArtist+"-Rangenava.mp3";
 
     const objectUrl=URL.createObjectURL(finalBlob);
     const link=document.createElement("a");
+
     link.href=objectUrl;
     link.download=fileName;
     document.body.appendChild(link);
@@ -759,6 +753,7 @@ async function downloadTrack(track,button){
     setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
 
     button.textContent="✓ فایل آماده شد";
+
     setTimeout(()=>{
       button.textContent=oldText;
       button.disabled=false;
@@ -766,26 +761,69 @@ async function downloadTrack(track,button){
 
   }catch(error){
     console.error("Download error:",error);
+
     alert(
       "دانلود کامل نشد.\n"+
       (error?.message || "خطای نامشخص")+
       "\n\nبرای جلوگیری از تحویل فایل ناقص، دانلود متوقف شد."
     );
+
     button.textContent=oldText;
     button.disabled=false;
   }
 }
 
-function createCard(track,coverUrl,index){
+function updateCardCover(track){
+  const card=document.getElementById("rn-track-"+track.id);
+  if(!card || !track._coverUrl) return;
+
+  const wrap=card.querySelector(".track-cover-wrap");
+  if(!wrap) return;
+
+  const image=document.createElement("img");
+  image.className="track-cover";
+  image.alt="جلد "+track.title;
+  image.loading="lazy";
+  image.decoding="async";
+
+  image.addEventListener("error",()=>{
+    wrap.innerHTML='<div class="cover-placeholder">♫</div>';
+  },{once:true});
+
+  image.src=track._coverUrl;
+  wrap.replaceChildren(image);
+}
+
+function loadTrackCover(track){
+  if(!track.cover_url) return;
+
+  getCoverUrl(track.id)
+    .then(url=>{
+      track._coverUrl=url;
+      updateCardCover(track);
+    })
+    .catch(error=>{
+      console.error("Cover loading failed:",track.title,error);
+    });
+}
+
+function updateCardArtist(track){
+  const card=document.getElementById("rn-track-"+track.id);
+  if(!card) return;
+
+  const artist=card.querySelector(".track-artist");
+  if(artist) artist.textContent=getArtistNames(track);
+}
+
+function createCard(track,index){
   const card=document.createElement("article");
   card.className="track-card";
-
-  const coverHTML=coverUrl
-    ? `<img class="track-cover" src="${escapeHTML(coverUrl)}" alt="جلد ${escapeHTML(track.title)}" loading="${index===0?"eager":"lazy"}" decoding="async">`
-    : `<div class="cover-placeholder">♫</div>`;
+  card.id="rn-track-"+track.id;
 
   card.innerHTML=`
-    <div class="track-cover-wrap">${coverHTML}</div>
+    <div class="track-cover-wrap">
+      <div class="cover-placeholder">♫</div>
+    </div>
     <div class="track-content">
       <div class="track-kicker">RANGENAVA MUSIC ARCHIVE</div>
       <h3>${escapeHTML(track.title)}</h3>
@@ -796,7 +834,7 @@ function createCard(track,coverUrl,index){
       </p>
       <div class="track-actions">
         <button class="track-button play-button" type="button">
-          ▶ پخش این قطعه
+          ▶ پخش و دانلود آهنگ
         </button>
         <button class="track-button download-button" type="button">
           ↓ دانلود MP3
@@ -805,19 +843,16 @@ function createCard(track,coverUrl,index){
     </div>
   `;
 
-  const image=card.querySelector(".track-cover");
-  if(image){
-    image.addEventListener("error",function(){
-      const wrap=card.querySelector(".track-cover-wrap");
-      wrap.innerHTML='<div class="cover-placeholder">♫</div>';
-    });
-  }
-
   const playButton=card.querySelector(".play-button");
   const downloadButton=card.querySelector(".download-button");
 
   playButton.addEventListener("click",()=>playTrack(track,playButton));
   downloadButton.addEventListener("click",()=>downloadTrack(track,downloadButton));
+
+  if(index===0){
+    const placeholder=card.querySelector(".cover-placeholder");
+    if(placeholder) placeholder.style.background="#f3efe6";
+  }
 
   return card;
 }
@@ -839,7 +874,11 @@ function renderTracks(){
   statusBox.textContent=filtered.length+" قطعه در این بخش";
 
   filtered.forEach((track,index)=>{
-    archive.appendChild(createCard(track,track._coverUrl,index));
+    archive.appendChild(createCard(track,index));
+
+    if(track._coverUrl){
+      updateCardCover(track);
+    }
   });
 }
 
@@ -884,37 +923,34 @@ async function loadMusic(){
       return;
     }
 
-    const relations=await loadArtistData(tracks);
+    allTracks=tracks.map(track=>({
+      ...track,
+      artists:[],
+      genres:[],
+      _coverUrl:""
+    }));
 
-    allTracks=tracks.map(track=>{
-      const related=relations.get(track.id)||{artists:[],genres:[]};
-      return {
-        ...track,
-        artists:related.artists,
-        genres:related.genres,
-        _coverUrl:""
-      };
-    });
-
-    statusBox.textContent="در حال دریافت تصویر جلد آثار...";
-
-    const covers=await Promise.all(
-      allTracks.map(async track=>{
-        if(!track.cover_url) return "";
-        try{
-          return await getCoverUrl(track.id);
-        }catch(error){
-          console.error("Cover loading failed:",track.title,error);
-          return "";
-        }
-      })
-    );
-
-    allTracks.forEach((track,index)=>{
-      track._coverUrl=covers[index];
-    });
-
+    // نمایش فوری کارت‌ها؛ بدون انتظار برای اطلاعات هنرمند و جلد
     renderTracks();
+    statusBox.textContent=allTracks.length+" قطعه در آرشیو رنگ‌نوا";
+
+    // دریافت اطلاعات تکمیلی و جلدها در پس‌زمینه
+    const relationsTask=loadArtistData(allTracks).then(relations=>{
+      allTracks.forEach(track=>{
+        const related=relations.get(track.id)||{artists:[],genres:[]};
+        track.artists=related.artists;
+        track.genres=related.genres;
+        updateCardArtist(track);
+      });
+
+      if(activeFilter!=="all") renderTracks();
+    });
+
+    const coverTasks=allTracks.map(track=>loadTrackCover(track));
+
+    await Promise.allSettled([relationsTask,...coverTasks]);
+
+    statusBox.textContent=allTracks.length+" قطعه در این بخش";
 
   }catch(error){
     console.error("Music archive error:",error);
