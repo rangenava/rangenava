@@ -38,6 +38,11 @@ button,input{font:inherit}
 .nav{display:flex;align-items:center;gap:clamp(10px,2vw,24px);flex-wrap:wrap;color:#292929;font-size:.9rem}
 .nav a{padding:.4rem 0;border-bottom:1px solid transparent}
 .nav a:hover{color:var(--gold2);border-color:var(--gold)}
+.nav a.active{
+  color:var(--gold2);
+  font-weight:900;
+  border-bottom:2px solid var(--gold);
+}
 .nav-cta,.button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid #171717;background:#171717;color:#fff;border-radius:12px;padding:.7rem 1rem;font-weight:800;cursor:pointer}
 .nav-cta{white-space:nowrap;font-size:.86rem}
 .hero{padding:clamp(42px,7vw,75px) 0 42px;position:relative;overflow:hidden}
@@ -156,7 +161,7 @@ section{padding:28px 0}
     </a>
     <nav class="nav" aria-label="منوی اصلی">
       <a href="../index.html">خانه</a>
-      <a href="./">موسیقی</a>
+      <a href="./" class="active" aria-current="page">موسیقی</a>
       <a href="../index.html#clips">کلیپ</a>
       <a href="../index.html#poetry">شعر</a>
       <a href="../index.html#books">کتاب</a>
