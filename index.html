@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -674,7 +675,7 @@ const artistName=result.artistText||"هنرمند ثبت‌نشده";
 addResult(
 trackName,
 artistName+" · ورود به صفحه اختصاصی آهنگ",
-"music/track.html?id="+encodeURIComponent(track.id)
+"https://rangenava.github.io/rangenava/music/track.html?id="+encodeURIComponent(track.id)
 );
 });
 }else{
@@ -839,7 +840,7 @@ const detail=document.createElement("a");
 detail.className="rn-track-button";
 detail.style.display="inline-block";
 detail.textContent="مشاهده صفحه آهنگ";
-detail.href="music/track.html?id="+encodeURIComponent(track.id);
+detail.href="https://rangenava.github.io/rangenava/music/track.html?id="+encodeURIComponent(track.id);
 
 const playButton=document.createElement("button");
 playButton.className="rn-track-button";
