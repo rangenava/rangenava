@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -33,6 +32,11 @@ button,input,select{font:inherit}
 .nav{display:flex;align-items:center;gap:clamp(10px,2vw,24px);flex-wrap:wrap;color:#292929;font-size:.9rem}
 .nav a{padding:.4rem 0;border-bottom:2px solid transparent;transition:.2s}
 .nav a:hover,.nav a:focus-visible{color:var(--gold2);border-color:var(--gold)}
+.nav a.active{
+color:var(--gold2);
+font-weight:900;
+border-color:var(--gold);
+}
 .nav-cta,.button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid #171717;background:#171717;color:#fff;border-radius:12px;padding:.7rem 1rem;font-weight:800;cursor:pointer}
 .nav-cta{white-space:nowrap;font-size:.86rem}
 .hero{padding:clamp(46px,8vw,90px) 0 48px;position:relative;overflow:hidden}
@@ -199,13 +203,13 @@ html{scroll-behavior:auto}
 <span class="brand-title">رنگ نوا<small>RANGENAVA</small></span>
 </a>
 <nav class="nav" aria-label="منوی اصلی">
-<a href="music/">موسیقی</a>
-<a href="#clips">کلیپ</a>
-<a href="#poetry">شعر</a>
-<a href="#books">کتاب</a>
-<a href="#podcasts">پادکست</a>
-<a href="#artists">هنرمندان</a>
-<a href="#events">کنسرت‌ها</a>
+<a href="music/" data-section-link="music">موسیقی</a>
+<a href="#clips" data-section-link="clips">کلیپ</a>
+<a href="#poetry" data-section-link="poetry">شعر</a>
+<a href="#books" data-section-link="books">کتاب</a>
+<a href="#podcasts" data-section-link="podcasts">پادکست</a>
+<a href="#artists" data-section-link="artists">هنرمندان</a>
+<a href="#events" data-section-link="events">کنسرت‌ها</a>
 </nav>
 <a class="nav-cta" href="#search">جست‌وجو در رنگ نوا ↗</a>
 </div>
@@ -353,7 +357,7 @@ html{scroll-behavior:auto}
 <div class="rn-card content-card" data-search="پاپ ایرانی فارسی"><span class="rn-pill">ایران</span><h3>پاپ</h3><p>پاپ فارسی و شاخه‌های نو و قدیمی آن.</p></div>
 <div class="rn-card content-card" data-search="راک متال آلترناتیو پراگرسیو"><span class="rn-pill">ایران و جهان</span><h3>راک و متال</h3><p>راک کلاسیک، آلترناتیو، ایندی، هاردراک و متال.</p></div>
 <div class="rn-card content-card" data-search="رپ هیپ هاپ آر اند بی"><span class="rn-pill">ایران و جهان</span><h3>رپ، هیپ‌هاپ و R&B</h3><p>رپ، هیپ‌هاپ، سول و سبک‌های هم‌خانواده.</p></div>
-<div class="rn-card content-card" data-search="محلی منطقه ای لری کردی ترکی گیلکی مازندرانی بلوچی بختیاری قشقایی خراسانی"><span class="rn-pill">ایران</span><h3>موسیقی نواحی ایران</h3><p>لری، کردی، ترکی، گیلکی، مازندرانی، بلوچی، بختیاری، قشقایی، خراسانی و دیگر نواحی.</p></div>
+<div class="rn-card content-card" data-search="محلی منطقه ای لری لرستان خرم آباد کردی ترکی گیلکی مازندرانی بلوچی بختیاری قشقایی خراسانی"><span class="rn-pill">ایران</span><h3>موسیقی نواحی ایران</h3><p>لری، کردی، ترکی، گیلکی، مازندرانی، بلوچی، بختیاری، قشقایی، خراسانی و دیگر نواحی.</p></div>
 <div class="rn-card content-card" data-search="بی کلام سازی ارکستر تک نوازی"><span class="rn-pill">چندسبکی</span><h3>بی‌کلام و سازی</h3><p>تک‌نوازی، گروه‌نوازی، ارکستر و موسیقی تلفیقی.</p></div>
 <div class="rn-card content-card" data-search="کلاسیک غربی اپرا سمفونیک مجلسی"><span class="rn-pill">جهان</span><h3>کلاسیک غربی و اپرا</h3><p>باروک، کلاسیک، رمانتیک، معاصر، اپرا و موسیقی مجلسی.</p></div>
 <div class="rn-card content-card" data-search="جاز بلوز سول فانک"><span class="rn-pill">جهان</span><h3>جاز، بلوز، سول و فانک</h3><p>از جاز سنتی تا فیوژن و گونه‌های مدرن.</p></div>
@@ -658,10 +662,6 @@ musicSearchSucceeded=true;
 console.error("Music search error:",error);
 }
 
-/*
-اگر آهنگ پیدا شده باشد، فقط نتایج آهنگ نمایش داده می‌شود.
-به این ترتیب نتیجه آهنگ با دسته‌بندی‌ها و مطالب ثابت سایت مخلوط نمی‌شود.
-*/
 if(musicResults.length){
 musicResults.forEach(result=>{
 const track=result.track;
@@ -679,9 +679,6 @@ artistName+" · ورود به صفحه اختصاصی آهنگ",
 );
 });
 }else{
-/*
-فقط در صورت پیدا نشدن آهنگ، محتوای ثابت سایت جست‌وجو می‌شود.
-*/
 const cards=[
 ...document.querySelectorAll(".searchable .content-card")
 ].filter(card=>!card.closest("#rnMusicArchive"));
@@ -899,7 +896,6 @@ card.append(cover,content);
 card.dataset.search=(track.title||"")+" "+(track.description||"")+" "+(track.slug||"");
 archive.append(card);
 
-/* دریافت جلد مستقل از ساخت کارت‌ها؛ بارگذاری جلد دیگر نمایش بقیه کارت‌ها را متوقف نمی‌کند. */
 getCoverUrl(track.cover_url,client).then(url=>{
 if(!url)return;
 
@@ -921,5 +917,82 @@ showStatus("خطا در دریافت آرشیو: "+normalizeError(error));
 </script>
 
 <script src="rangenava-analytics.js"></script>
+
+<!-- تشخیص و نمایش منوی فعال -->
+<script>
+(function(){
+"use strict";
+
+const navLinks=[...document.querySelectorAll(
+'nav.nav a[data-section-link]'
+)];
+
+if(!navLinks.length)return;
+
+const sectionIds=[
+"music",
+"clips",
+"poetry",
+"books",
+"podcasts",
+"artists",
+"events"
+];
+
+const sections=sectionIds
+.map(id=>document.getElementById(id))
+.filter(Boolean);
+
+let ticking=false;
+
+function updateActiveNav(){
+ticking=false;
+
+const header=document.querySelector(".site-header");
+const headerHeight=header
+?header.getBoundingClientRect().height
+:0;
+
+const checkPoint=headerHeight+24;
+
+let activeId=null;
+
+for(const section of sections){
+const rect=section.getBoundingClientRect();
+
+if(rect.top<=checkPoint&&rect.bottom>checkPoint){
+activeId=section.id;
+break;
+}
+}
+
+navLinks.forEach(link=>{
+const isActive=link.dataset.sectionLink===activeId;
+
+link.classList.toggle("active",isActive);
+
+if(isActive){
+link.setAttribute("aria-current","location");
+}else{
+link.removeAttribute("aria-current");
+}
+});
+}
+
+function requestUpdate(){
+if(ticking)return;
+ticking=true;
+requestAnimationFrame(updateActiveNav);
+}
+
+window.addEventListener("scroll",requestUpdate,{passive:true});
+window.addEventListener("resize",requestUpdate);
+window.addEventListener("load",requestUpdate);
+window.addEventListener("hashchange",requestUpdate);
+
+updateActiveNav();
+})();
+</script>
+
 </body>
 </html>
