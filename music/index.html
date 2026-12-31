@@ -38,11 +38,7 @@ button,input{font:inherit}
 .nav{display:flex;align-items:center;gap:clamp(10px,2vw,24px);flex-wrap:wrap;color:#292929;font-size:.9rem}
 .nav a{padding:.4rem 0;border-bottom:1px solid transparent}
 .nav a:hover{color:var(--gold2);border-color:var(--gold)}
-.nav a.active{
-  color:var(--gold2);
-  font-weight:900;
-  border-bottom:2px solid var(--gold);
-}
+.nav a.active{color:var(--gold2);font-weight:900;border-bottom:2px solid var(--gold)}
 .nav-cta,.button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid #171717;background:#171717;color:#fff;border-radius:12px;padding:.7rem 1rem;font-weight:800;cursor:pointer}
 .nav-cta{white-space:nowrap;font-size:.86rem}
 .hero{padding:clamp(42px,7vw,75px) 0 42px;position:relative;overflow:hidden}
@@ -74,7 +70,7 @@ section{padding:28px 0}
 .category small{display:block;color:var(--muted);font-size:.74rem}
 .music-section{border-top:1px solid #e5e5e5;margin-top:20px;padding-top:35px}
 .pill{display:inline-block;border:1px solid #c8b58e;border-radius:999px;padding:.2rem .65rem;color:var(--gold2);font-size:.78rem}
-.archive-status{color:var(--muted);font-size:.85rem;margin:12px 0 20px}
+.archive-status{color:var(--muted);font-size:.85rem;margin:12px 0 20px;min-height:26px}
 .archive-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;align-items:stretch}
 .track-card{width:min(100%,780px);display:grid;grid-template-columns:minmax(230px,42%) minmax(0,1fr);align-items:stretch;overflow:hidden;border:1px solid #ded5c2;border-radius:22px;background:#fff;box-shadow:0 15px 42px rgba(0,0,0,.08);transition:transform .25s,box-shadow .25s,border-color .25s}
 .track-card:hover{transform:translateY(-4px);border-color:#b08a45;box-shadow:0 20px 48px rgba(0,0,0,.12)}
@@ -212,11 +208,11 @@ section{padding:28px 0}
       <div><h2>🎵 آرشیو موسیقی رنگ‌نوا</h2><p>آثار منتشرشده و قابل شنیدن در رنگ‌نوا</p></div>
       <span class="pill">آرشیو موسیقی</span>
     </div>
-    <div id="rnMusicStatus" class="archive-status">در حال دریافت آرشیو موسیقی...</div>
+    <div id="rnMusicStatus" class="archive-status" role="status" aria-live="polite">در حال دریافت آرشیو موسیقی...</div>
     <div id="rnMusicArchive" class="archive-grid"></div>
     <div id="rnPlayerBox" class="player">
       <p id="rnNowPlaying">در حال پخش</p>
-      <audio id="rnAudioPlayer" controls controlsList="nodownload" preload="auto"></audio>
+      <audio id="rnAudioPlayer" controls controlsList="nodownload" preload="none"></audio>
     </div>
   </section>
 </main>
@@ -240,6 +236,7 @@ section{padding:28px 0}
 (function(){
 "use strict";
 
+/* عناصر صفحه */
 const statusBox=document.getElementById("rnMusicStatus");
 const archive=document.getElementById("rnMusicArchive");
 const playerBox=document.getElementById("rnPlayerBox");
@@ -247,147 +244,354 @@ const audio=document.getElementById("rnAudioPlayer");
 const nowPlaying=document.getElementById("rnNowPlaying");
 const categoryButtons=document.querySelectorAll("[data-filter]");
 
+/* وضعیت آرشیو */
 let client=null;
 let allTracks=[];
 let activeFilter="all";
-let coverPromises=new Map();
-let audioPromises=new Map();
+let activePlayButton=null;
+
+const coverPromises=new Map();
+const audioPromises=new Map();
+
 let id3WriterPromise=null;
 let coverObserver=null;
 let coverQueue=[];
 let activeCoverLoads=0;
-const MAX_PARALLEL_COVERS=3;
 
+const MAX_PARALLEL_COVERS=3;
+const MAX_COVER_DIMENSION=1200;
+
+/* ابزارهای عمومی */
 function escapeHTML(value){
   return String(value??"").replace(/[&<>"']/g,function(c){
-    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c];
   });
 }
 
 function firstValue(object,fields){
   for(const field of fields){
     const value=object?.[field];
-    if(value!==undefined && value!==null && String(value).trim()) return String(value).trim();
+    if(value!==undefined && value!==null && String(value).trim()){
+      return String(value).trim();
+    }
   }
   return "";
 }
 
 function normalizeText(value){
-  return String(value||"").toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim();
+  return String(value||"")
+    .toLowerCase()
+    .replace(/ي/g,"ی")
+    .replace(/ك/g,"ک")
+    .replace(/ۀ/g,"ه")
+    .replace(/ة/g,"ه")
+    .replace(/‌/g," ")
+    .replace(/\s+/g," ")
+    .trim();
 }
 
 function getArtistNames(track){
-  if(!track.artists || !track.artists.length) return "نام هنرمند ثبت نشده";
-  return track.artists.map(item=>item.name).filter(Boolean).join("، ") || "نام هنرمند ثبت نشده";
+  if(!track.artists || !track.artists.length){
+    return "نام هنرمند ثبت نشده";
+  }
+
+  return track.artists
+    .map(item=>item.name)
+    .filter(Boolean)
+    .join("، ") || "نام هنرمند ثبت نشده";
 }
 
 function getLatinArtistNames(track){
-  const names=(track.artists||[]).map(item=>item.latin).filter(Boolean);
+  const names=(track.artists||[])
+    .map(item=>item.latin)
+    .filter(Boolean);
+
   if(names.length) return names.join(", ");
+
   const persian=getArtistNames(track);
-  if(normalizeText(persian).includes("هایده")) return "Hayedeh";
+
+  if(normalizeText(persian).includes("هایده")){
+    return "Hayedeh";
+  }
+
   return persian;
 }
 
 function getTrackLatinTitle(track){
-  const existing=firstValue(track,["title_en","english_title","title_latin","latin_title"]);
+  const existing=firstValue(track,[
+    "title_en",
+    "english_title",
+    "title_latin",
+    "latin_title"
+  ]);
+
   if(existing) return existing;
-  if(normalizeText(track.title)==="زمونه") return "Zamouneh";
+
+  if(normalizeText(track.title)==="زمونه"){
+    return "Zamouneh";
+  }
+
   return track.title;
 }
 
+/* تشخیص دسته‌بندی بر اساس ژانر ثبت‌شده */
 function matchesCategory(track,category){
   if(category==="all") return true;
-  const text=normalizeText([track.title,track.description,...(track.genres||[])].join(" "));
+
   const rules={
-    traditional:["سنتی","دستگاهی","ردیف","آواز ایرانی","traditional","classical persian"],
-    pop:["پاپ","pop","پاپ ایرانی"],
-    local:["محلی","نواحی","لری","کردی","بلوچی","گیلکی","ترکی","بختیاری","قشقایی","local","folk","folklore"],
-    instrumental:["بی کلام","بی‌کلام","سازی","instrumental","بدون کلام","no vocal"],
-    world:["جهان","world","بین المللی","بین‌المللی","عربی","ترکیه","هندی","غربی","اروپایی"]
+    traditional:[
+      "سنتی","موسیقی سنتی","دستگاهی","ردیف","آواز ایرانی",
+      "traditional","classical persian","iranian classical"
+    ],
+    pop:[
+      "پاپ","موسیقی پاپ","pop","iranian pop"
+    ],
+    local:[
+      "محلی","موسیقی محلی","نواحی","لری","کردی","بلوچی",
+      "گیلکی","ترکی","بختیاری","قشقایی","local","folk","folklore"
+    ],
+    instrumental:[
+      "بی کلام","بی‌کلام","سازی","instrumental",
+      "بدون کلام","no vocal"
+    ],
+    world:[
+      "جهان","موسیقی جهان","world","بین المللی",
+      "بین‌المللی","عربی","ترکیه","هندی","غربی","اروپایی"
+    ]
   };
-  return (rules[category]||[]).some(word=>text.includes(normalizeText(word)));
+
+  /*
+   * اگر ژانر برای قطعه ثبت شده باشد، همان ژانر
+   * مبنای دسته‌بندی است؛ در غیر این صورت عنوان
+   * و توضیحات برای تشخیص اولیه بررسی می‌شوند.
+   */
+  const source=(track.genres && track.genres.length)
+    ? track.genres.join(" ")
+    : [track.title,track.description].join(" ");
+
+  const text=normalizeText(source);
+
+  return (rules[category]||[]).some(word=>{
+    return text.includes(normalizeText(word));
+  });
 }
 
+/* دریافت نام هنرمندان و ژانرهای هر قطعه */
 async function loadArtistData(tracks){
   const result=new Map();
-  tracks.forEach(track=>result.set(track.id,{artists:[],genres:[]}));
+
+  tracks.forEach(track=>{
+    result.set(track.id,{
+      artists:[],
+      genres:[]
+    });
+  });
+
   const trackIds=tracks.map(track=>track.id);
+
   if(!trackIds.length) return result;
 
   const artistTask=(async()=>{
     try{
-      const {data:links,error}=await client.from("track_artists").select("track_id,artist_id,role").in("track_id",trackIds);
+      const {data:links,error}=await client
+        .from("track_artists")
+        .select("track_id,artist_id,role")
+        .in("track_id",trackIds);
+
       if(error) throw error;
-      const artistIds=[...new Set((links||[]).map(item=>item.artist_id).filter(Boolean))];
+
+      const artistIds=[
+        ...new Set((links||[])
+          .map(item=>item.artist_id)
+          .filter(Boolean))
+      ];
+
       if(!artistIds.length) return;
-      const response=await client.from("artists").select("*").in("id",artistIds);
+
+      const response=await client
+        .from("artists")
+        .select("*")
+        .in("id",artistIds);
+
       if(response.error) throw response.error;
+
       const artistMap=new Map();
 
       (response.data||[]).forEach(artist=>{
-        const name=firstValue(artist,["stage_name","name","full_name","artist_name","display_name","name_fa","full_name_fa","title"]);
-        const latin=firstValue(artist,["stage_name_en","name_en","full_name_en","artist_name_en","display_name_en","name_latin","full_name_latin","title_en"]);
-        if(name) artistMap.set(artist.id,{name,latin});
+        const name=firstValue(artist,[
+          "stage_name",
+          "name",
+          "full_name",
+          "artist_name",
+          "display_name",
+          "name_fa",
+          "full_name_fa",
+          "title"
+        ]);
+
+        const latin=firstValue(artist,[
+          "stage_name_en",
+          "name_en",
+          "full_name_en",
+          "artist_name_en",
+          "display_name_en",
+          "name_latin",
+          "full_name_latin",
+          "title_en"
+        ]);
+
+        if(name){
+          artistMap.set(artist.id,{
+            name,
+            latin
+          });
+        }
       });
 
       (links||[]).forEach(link=>{
         const artist=artistMap.get(link.artist_id);
         const item=result.get(link.track_id);
-        if(item && artist && !item.artists.some(a=>a.name===artist.name)) item.artists.push({...artist,role:link.role||""});
+
+        if(
+          item &&
+          artist &&
+          !item.artists.some(a=>a.name===artist.name)
+        ){
+          item.artists.push({
+            ...artist,
+            role:link.role||""
+          });
+        }
       });
-    }catch(error){console.error("Artist data error:",error);}
+
+    }catch(error){
+      console.error("Artist data error:",error);
+    }
   })();
 
   const genreTask=(async()=>{
     try{
-      const {data:links,error}=await client.from("track_genres").select("*").in("track_id",trackIds);
+      const {data:links,error}=await client
+        .from("track_genres")
+        .select("*")
+        .in("track_id",trackIds);
+
       if(error) throw error;
-      const genreIds=[...new Set((links||[]).map(item=>item.genre_id).filter(Boolean))];
+
+      const genreIds=[
+        ...new Set((links||[])
+          .map(item=>item.genre_id)
+          .filter(Boolean))
+      ];
+
       if(!genreIds.length) return;
-      const response=await client.from("genres").select("*").in("id",genreIds);
+
+      const response=await client
+        .from("genres")
+        .select("*")
+        .in("id",genreIds);
+
       if(response.error) throw response.error;
+
       const genreMap=new Map();
+
       (response.data||[]).forEach(genre=>{
-        const name=firstValue(genre,["name","title","genre_name","name_fa","title_fa"]);
-        if(name) genreMap.set(genre.id,name);
+        const name=firstValue(genre,[
+          "name",
+          "title",
+          "genre_name",
+          "name_fa",
+          "title_fa"
+        ]);
+
+        if(name){
+          genreMap.set(genre.id,name);
+        }
       });
+
       (links||[]).forEach(link=>{
         const name=genreMap.get(link.genre_id);
         const item=result.get(link.track_id);
-        if(item && name && !item.genres.includes(name)) item.genres.push(name);
+
+        if(item && name && !item.genres.includes(name)){
+          item.genres.push(name);
+        }
       });
-    }catch(error){console.error("Genre data error:",error);}
+
+    }catch(error){
+      console.error("Genre data error:",error);
+    }
   })();
 
   await Promise.all([artistTask,genreTask]);
+
   return result;
 }
 
+/* دریافت لینک امن جلد */
 async function getCoverUrl(trackId){
-  if(coverPromises.has(trackId)) return coverPromises.get(trackId);
+  if(coverPromises.has(trackId)){
+    return coverPromises.get(trackId);
+  }
+
   const promise=(async()=>{
-    const {data,error}=await client.functions.invoke("get-track-cover",{body:{trackId:trackId}});
+    const {data,error}=await client.functions.invoke(
+      "get-track-cover",
+      {
+        body:{trackId:trackId}
+      }
+    );
+
     if(error) throw error;
-    if(!data?.coverUrl) throw new Error("لینک تصویر جلد دریافت نشد.");
+
+    if(!data?.coverUrl){
+      throw new Error("لینک تصویر جلد دریافت نشد.");
+    }
+
     return data.coverUrl;
   })();
+
   coverPromises.set(trackId,promise);
-  try{return await promise;}
-  catch(error){coverPromises.delete(trackId);throw error;}
+
+  try{
+    return await promise;
+  }catch(error){
+    coverPromises.delete(trackId);
+    throw error;
+  }
 }
 
+/* دریافت لینک امن فایل صوتی */
 async function getAudioUrl(trackId){
-  if(audioPromises.has(trackId)) return audioPromises.get(trackId);
+  if(audioPromises.has(trackId)){
+    return audioPromises.get(trackId);
+  }
 
   const promise=(async()=>{
-    const {data,error}=await client.functions.invoke("get-track-audio",{body:{trackId:trackId}});
+    const {data,error}=await client.functions.invoke(
+      "get-track-audio",
+      {
+        body:{trackId:trackId}
+      }
+    );
+
     if(error) throw error;
-    if(!data?.audioUrl) throw new Error("لینک فایل صوتی دریافت نشد.");
+
+    if(!data?.audioUrl){
+      throw new Error("لینک فایل صوتی دریافت نشد.");
+    }
+
     return data.audioUrl;
   })();
 
   audioPromises.set(trackId,promise);
+
   try{
     return await promise;
   }catch(error){
@@ -396,145 +600,320 @@ async function getAudioUrl(trackId){
   }
 }
 
+/* آماده‌سازی آدرس صوتی در پس‌زمینه */
 function prepareAudio(track){
-  if(!track || track._audioPreparing || track._audioReady) return;
+  if(
+    !track ||
+    track._audioPreparing ||
+    track._audioReady
+  ){
+    return;
+  }
+
   track._audioPreparing=true;
 
-  getAudioUrl(track.id).then(url=>{
-    track._audioUrl=url;
-    track._audioReady=true;
-  }).catch(error=>{
-    track._audioPreparing=false;
-    console.warn("Audio preloading failed:",track.title,error);
-  });
+  getAudioUrl(track.id)
+    .then(url=>{
+      track._audioUrl=url;
+      track._audioReady=true;
+      track._audioPreparing=false;
+    })
+    .catch(error=>{
+      track._audioPreparing=false;
+      console.warn(
+        "Audio preloading failed:",
+        track.title,
+        error
+      );
+    });
+}
+
+/* مدیریت وضعیت دکمه پخش */
+function resetPlayButton(){
+  if(!activePlayButton) return;
+
+  activePlayButton.textContent="▶ پخش آهنگ";
+  activePlayButton.disabled=false;
+  activePlayButton=null;
 }
 
 async function playTrack(track,button){
-  const oldText=button.textContent;
+  const oldText="▶ پخش آهنگ";
+
+  if(activePlayButton && activePlayButton!==button){
+    resetPlayButton();
+  }
+
   button.disabled=true;
   button.textContent="در حال آماده‌سازی پخش...";
+
   try{
-    const audioUrl=await getAudioUrl(track.id);
+    const audioUrl=track._audioUrl || await getAudioUrl(track.id);
+
     audio.pause();
+
     audio.src=audioUrl;
     audio.load();
-    nowPlaying.textContent="اکنون در حال پخش: "+track.title+" — "+getArtistNames(track);
+
+    nowPlaying.textContent=
+      "اکنون در حال پخش: "+
+      track.title+
+      " — "+
+      getArtistNames(track);
+
     playerBox.style.display="block";
+
     await audio.play();
+
+    activePlayButton=button;
     button.textContent="▶ در حال پخش";
-    playerBox.scrollIntoView({behavior:"smooth",block:"nearest"});
+    button.disabled=false;
+
+    playerBox.scrollIntoView({
+      behavior:"smooth",
+      block:"nearest"
+    });
+
   }catch(error){
     console.error("Playback error:",error);
-    alert("خطا در پخش آهنگ. لطفاً دوباره تلاش کن.");
+
     button.textContent=oldText;
-  }finally{button.disabled=false;}
+    button.disabled=false;
+
+    alert("خطا در پخش آهنگ. لطفاً دوباره تلاش کن.");
+  }
 }
 
+/* هماهنگ‌کردن دکمه با توقف و پایان آهنگ */
+audio.addEventListener("pause",()=>{
+  resetPlayButton();
+});
+
+audio.addEventListener("ended",()=>{
+  resetPlayButton();
+});
+
+audio.addEventListener("error",()=>{
+  resetPlayButton();
+});
+
+/* حذف تگ‌های قدیمی ID3 و APE */
 function removeLegacyTags(arrayBuffer){
   const bytes=new Uint8Array(arrayBuffer);
   let end=bytes.length;
 
-  if(end>=128 && bytes[end-128]===0x54 && bytes[end-127]===0x41 && bytes[end-126]===0x47) end-=128;
+  if(
+    end>=128 &&
+    bytes[end-128]===0x54 &&
+    bytes[end-127]===0x41 &&
+    bytes[end-126]===0x47
+  ){
+    end-=128;
+  }
 
   if(end>=32){
     const footer=end-32;
-    const signature=String.fromCharCode(...bytes.slice(footer,footer+8));
+
+    const signature=String.fromCharCode(
+      ...bytes.slice(footer,footer+8)
+    );
+
     if(signature==="APETAGEX"){
-      const tagSize=(bytes[footer+12]|(bytes[footer+13]<<8)|(bytes[footer+14]<<16)|(bytes[footer+15]<<24))>>>0;
+      const tagSize=(
+        bytes[footer+12] |
+        (bytes[footer+13]<<8) |
+        (bytes[footer+14]<<16) |
+        (bytes[footer+15]<<24)
+      )>>>0;
+
       if(tagSize>=32 && tagSize<=end){
         let start=end-tagSize;
+
         if(start>=32){
           const header=start-32;
-          const headerSignature=String.fromCharCode(...bytes.slice(header,header+8));
-          if(headerSignature==="APETAGEX") start-=32;
+
+          const headerSignature=String.fromCharCode(
+            ...bytes.slice(header,header+8)
+          );
+
+          if(headerSignature==="APETAGEX"){
+            start-=32;
+          }
         }
+
         end=start;
       }
     }
   }
+
   return arrayBuffer.slice(0,end);
 }
 
+/* تبدیل و بهینه‌سازی تصویر جلد برای فایل MP3 */
 async function fetchCoverArrayBuffer(track){
   const coverUrl=await getCoverUrl(track.id);
+
   track._coverUrl=coverUrl;
 
-  const response=await fetch(coverUrl,{cache:"no-store"});
-  if(!response.ok) throw new Error("دریافت تصویر جلد با خطا روبه‌رو شد.");
+  const response=await fetch(coverUrl,{
+    cache:"force-cache"
+  });
+
+  if(!response.ok){
+    throw new Error("دریافت تصویر جلد با خطا روبه‌رو شد.");
+  }
 
   const originalBlob=await response.blob();
-  if(!originalBlob.type.startsWith("image/")) throw new Error("فایل دریافت‌شده تصویر معتبر نیست.");
+
+  if(!originalBlob.type.startsWith("image/")){
+    throw new Error("فایل دریافت‌شده تصویر معتبر نیست.");
+  }
 
   let bitmap=null;
+
   try{
-    if(typeof createImageBitmap!=="function") throw new Error("مرورگر امکان پردازش تصویر را فراهم نکرد.");
+    if(typeof createImageBitmap!=="function"){
+      throw new Error("مرورگر امکان پردازش تصویر را فراهم نکرد.");
+    }
 
     bitmap=await createImageBitmap(originalBlob);
-    if(!bitmap.width || !bitmap.height) throw new Error("ابعاد تصویر جلد معتبر نیست.");
+
+    if(!bitmap.width || !bitmap.height){
+      throw new Error("ابعاد تصویر جلد معتبر نیست.");
+    }
+
+    /*
+     * برای جلوگیری از مصرف حافظه زیاد،
+     * تصویر جلد در صورت بزرگ‌بودن به حداکثر
+     * ۱۲۰۰ پیکسل در ضلع بزرگ‌تر محدود می‌شود.
+     */
+    const scale=Math.min(
+      1,
+      MAX_COVER_DIMENSION/Math.max(bitmap.width,bitmap.height)
+    );
+
+    const width=Math.max(1,Math.round(bitmap.width*scale));
+    const height=Math.max(1,Math.round(bitmap.height*scale));
 
     const canvas=document.createElement("canvas");
-    canvas.width=bitmap.width;
-    canvas.height=bitmap.height;
+    canvas.width=width;
+    canvas.height=height;
 
     const context=canvas.getContext("2d");
-    if(!context) throw new Error("پردازش تصویر جلد ممکن نشد.");
+
+    if(!context){
+      throw new Error("پردازش تصویر جلد ممکن نشد.");
+    }
 
     context.fillStyle="#FFFFFF";
-    context.fillRect(0,0,canvas.width,canvas.height);
-    context.drawImage(bitmap,0,0);
+    context.fillRect(0,0,width,height);
+
+    context.drawImage(
+      bitmap,
+      0,
+      0,
+      width,
+      height
+    );
 
     const jpegBlob=await new Promise((resolve,reject)=>{
       canvas.toBlob(blob=>{
-        if(blob && blob.size>0) resolve(blob);
-        else reject(new Error("تبدیل تصویر جلد به JPEG ناموفق بود."));
-      },"image/jpeg",0.92);
+        if(blob && blob.size>0){
+          resolve(blob);
+        }else{
+          reject(new Error("تبدیل تصویر جلد به JPEG ناموفق بود."));
+        }
+      },"image/jpeg",0.88);
     });
 
     const buffer=await jpegBlob.arrayBuffer();
     const bytes=new Uint8Array(buffer);
-    if(bytes.length<100 || bytes[0]!==0xFF || bytes[1]!==0xD8 || bytes[2]!==0xFF){
+
+    if(
+      bytes.length<100 ||
+      bytes[0]!==0xFF ||
+      bytes[1]!==0xD8 ||
+      bytes[2]!==0xFF
+    ){
       throw new Error("تصویر JPEG نهایی معتبر نیست.");
     }
-    return {buffer,mime:"image/jpeg"};
+
+    return {
+      buffer,
+      mime:"image/jpeg"
+    };
+
   }catch(error){
     console.error("Cover conversion error:",error);
-    throw new Error("آماده‌سازی تصویر جلد ناموفق بود: "+(error.message||"خطای نامشخص"));
+
+    throw new Error(
+      "آماده‌سازی تصویر جلد ناموفق بود: "+
+      (error.message||"خطای نامشخص")
+    );
+
   }finally{
-    if(bitmap && typeof bitmap.close==="function") bitmap.close();
+    if(bitmap && typeof bitmap.close==="function"){
+      bitmap.close();
+    }
   }
 }
 
+/* بارگذاری کتابخانه ثبت اطلاعات MP3 */
 async function getID3Writer(){
   if(!id3WriterPromise){
-    id3WriterPromise=import("https://cdn.jsdelivr.net/npm/browser-id3-writer@6.4.0/dist/browser-id3-writer.mjs")
-      .then(module=>{
-        const Writer=module.default || module.ID3Writer;
-        if(!Writer) throw new Error("کتابخانه ثبت اطلاعات MP3 بارگذاری نشد.");
-        return Writer;
-      }).catch(error=>{
-        id3WriterPromise=null;
-        throw error;
-      });
+    id3WriterPromise=import(
+      "https://cdn.jsdelivr.net/npm/browser-id3-writer@6.4.0/dist/browser-id3-writer.mjs"
+    )
+    .then(module=>{
+      const Writer=module.default || module.ID3Writer;
+
+      if(!Writer){
+        throw new Error("کتابخانه ثبت اطلاعات MP3 بارگذاری نشد.");
+      }
+
+      return Writer;
+    })
+    .catch(error=>{
+      id3WriterPromise=null;
+      throw error;
+    });
   }
+
   return id3WriterPromise;
 }
 
+/* دانلود فایل MP3 همراه با اطلاعات و جلد */
 async function downloadTrack(track,button){
   const oldText=button.textContent;
+
   button.disabled=true;
 
   try{
     button.textContent="در حال دریافت آهنگ و جلد...";
-    const [audioUrl,cover]=await Promise.all([getAudioUrl(track.id),fetchCoverArrayBuffer(track)]);
+
+    const [audioUrl,cover]=await Promise.all([
+      track._audioUrl || getAudioUrl(track.id),
+      fetchCoverArrayBuffer(track)
+    ]);
 
     button.textContent="در حال دریافت فایل صوتی...";
-    const audioResponse=await fetch(audioUrl,{cache:"no-store"});
-    if(!audioResponse.ok) throw new Error("دریافت فایل صوتی ناموفق بود.");
+
+    const audioResponse=await fetch(audioUrl,{
+      cache:"no-store"
+    });
+
+    if(!audioResponse.ok){
+      throw new Error("دریافت فایل صوتی ناموفق بود.");
+    }
 
     const originalBuffer=await audioResponse.arrayBuffer();
-    if(originalBuffer.byteLength<1000) throw new Error("فایل صوتی دریافت‌شده معتبر نیست.");
+
+    if(originalBuffer.byteLength<1000){
+      throw new Error("فایل صوتی دریافت‌شده معتبر نیست.");
+    }
 
     const cleanBuffer=removeLegacyTags(originalBuffer);
+
     button.textContent="در حال ثبت مشخصات و جلد رنگ‌نوا...";
 
     const ID3Writer=await getID3Writer();
@@ -545,10 +924,25 @@ async function downloadTrack(track,button){
     const artistFa=getArtistNames(track);
     const artistLatin=getLatinArtistNames(track);
 
-    writer.setFrame("TIT2",titleFa+" ("+titleLatin+")");
-    writer.setFrame("TPE1",[artistFa+" ("+artistLatin+")"]);
-    writer.setFrame("TPUB","رنگ‌نوا | Rangenava");
-    writer.setFrame("WOAS","https://rangenava.github.io/rangenava/music/");
+    writer.setFrame(
+      "TIT2",
+      titleFa+" ("+titleLatin+")"
+    );
+
+    writer.setFrame(
+      "TPE1",
+      [artistFa+" ("+artistLatin+")"]
+    );
+
+    writer.setFrame(
+      "TPUB",
+      "رنگ‌نوا | Rangenava"
+    );
+
+    writer.setFrame(
+      "WOAS",
+      "https://rangenava.github.io/rangenava/music/"
+    );
 
     writer.setFrame("APIC",{
       type:3,
@@ -557,75 +951,122 @@ async function downloadTrack(track,button){
     });
 
     writer.addTag();
+
     const finalBlob=writer.getBlob();
 
-    if(!finalBlob || finalBlob.size<1000) throw new Error("ساخت فایل نهایی MP3 ناموفق بود.");
+    if(!finalBlob || finalBlob.size<1000){
+      throw new Error("ساخت فایل نهایی MP3 ناموفق بود.");
+    }
 
-    const safeTitle=titleLatin.replace(/[^a-zA-Z0-9_-]/g,"-");
-    const safeArtist=artistLatin.replace(/[^a-zA-Z0-9_-]/g,"-");
-    const fileName=safeTitle+"-"+safeArtist+"-Rangenava.mp3";
+    const safeTitle=String(titleLatin)
+      .replace(/[^a-zA-Z0-9_-]/g,"-");
+
+    const safeArtist=String(artistLatin)
+      .replace(/[^a-zA-Z0-9_-]/g,"-");
+
+    const fileName=
+      safeTitle+
+      "-"+
+      safeArtist+
+      "-Rangenava.mp3";
 
     const objectUrl=URL.createObjectURL(finalBlob);
+
     const link=document.createElement("a");
     link.href=objectUrl;
     link.download=fileName;
+
     document.body.appendChild(link);
     link.click();
     link.remove();
-    setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+
+    setTimeout(()=>{
+      URL.revokeObjectURL(objectUrl);
+    },60000);
 
     button.textContent="✓ فایل آماده شد";
+
     setTimeout(()=>{
       button.textContent=oldText;
       button.disabled=false;
     },2500);
+
   }catch(error){
     console.error("Download error:",error);
-    alert("دانلود کامل نشد.\n"+(error?.message || "خطای نامشخص")+"\n\nبرای جلوگیری از تحویل فایل ناقص، دانلود متوقف شد.");
+
+    alert(
+      "دانلود کامل نشد.\n"+
+      (error?.message || "خطای نامشخص")+
+      "\n\nبرای جلوگیری از تحویل فایل ناقص، دانلود متوقف شد."
+    );
+
     button.textContent=oldText;
     button.disabled=false;
   }
 }
 
-/* بارگذاری جلدها با صف کنترل‌شده */
+/* نمایش جلد کارت */
 function updateCardCover(track){
   const card=document.getElementById("rn-track-"+track.id);
+
   if(!card || !track._coverUrl) return;
+
   const wrap=card.querySelector(".track-cover-wrap");
+
   if(!wrap || wrap.dataset.loaded==="true") return;
 
   const image=document.createElement("img");
+
   image.className="track-cover";
   image.alt="جلد "+track.title;
   image.loading="lazy";
   image.decoding="async";
+
   image.addEventListener("error",()=>{
+    wrap.dataset.loaded="false";
     wrap.innerHTML='<div class="cover-placeholder">♫</div>';
   },{once:true});
 
   image.src=track._coverUrl;
+
   wrap.dataset.loaded="true";
   wrap.replaceChildren(image);
 }
 
+/* دریافت جلد هر قطعه */
 async function loadTrackCover(track){
   if(!track.cover_url) return;
+
   try{
     const url=await getCoverUrl(track.id);
+
     track._coverUrl=url;
     updateCardCover(track);
+
   }catch(error){
-    console.error("Cover loading failed:",track.title,error);
+    console.error(
+      "Cover loading failed:",
+      track.title,
+      error
+    );
   }
 }
 
+/* صف کنترل‌شده برای دریافت جلدها */
 function processCoverQueue(){
-  while(activeCoverLoads<MAX_PARALLEL_COVERS && coverQueue.length){
+  while(
+    activeCoverLoads<MAX_PARALLEL_COVERS &&
+    coverQueue.length
+  ){
     const track=coverQueue.shift();
-    if(!track || track._coverRequested) continue;
+
+    if(!track || track._coverRequested){
+      continue;
+    }
 
     track._coverQueued=false;
     track._coverRequested=true;
+
     activeCoverLoads++;
 
     loadTrackCover(track).finally(()=>{
@@ -636,28 +1077,47 @@ function processCoverQueue(){
 }
 
 function requestCover(track){
-  if(!track || track._coverRequested || track._coverQueued || !track.cover_url) return;
+  if(
+    !track ||
+    track._coverRequested ||
+    track._coverQueued ||
+    !track.cover_url
+  ){
+    return;
+  }
+
   track._coverQueued=true;
   coverQueue.push(track);
+
   processCoverQueue();
 }
 
+/* بارگذاری تدریجی جلدها هنگام نزدیک‌شدن کارت به صفحه */
 function observeCardCovers(){
-  if(coverObserver) coverObserver.disconnect();
+  if(coverObserver){
+    coverObserver.disconnect();
+  }
 
   if(!("IntersectionObserver" in window)){
-    allTracks.forEach(requestCover);
+    allTracks.forEach(track=>{
+      requestCover(track);
+    });
     return;
   }
 
   coverObserver=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
       if(!entry.isIntersecting) return;
-      const track=allTracks.find(item=>item.id===entry.target.dataset.trackId);
+
+      const track=allTracks.find(item=>{
+        return item.id===entry.target.dataset.trackId;
+      });
+
       if(track){
         requestCover(track);
         prepareAudio(track);
       }
+
       coverObserver.unobserve(entry.target);
     });
   },{
@@ -671,33 +1131,65 @@ function observeCardCovers(){
   });
 }
 
+/* به‌روزرسانی نام خواننده در صورت نیاز */
 function updateCardArtist(track){
   const card=document.getElementById("rn-track-"+track.id);
+
   if(!card) return;
+
   const artist=card.querySelector(".track-artist");
-  if(artist) artist.textContent=getArtistNames(track);
+
+  if(artist){
+    artist.textContent=getArtistNames(track);
+  }
 }
 
-function createCard(track,index){
+/* ساخت کارت هر آهنگ */
+function createCard(track){
   const card=document.createElement("article");
+
   card.className="track-card";
   card.id="rn-track-"+track.id;
   card.dataset.trackId=track.id;
 
-  const detailUrl="./track.html?id="+encodeURIComponent(track.id);
+  const detailUrl=
+    "./track.html?id="+encodeURIComponent(track.id);
 
   card.innerHTML=`
-    <div class="track-cover-wrap"><div class="cover-placeholder">♫</div></div>
+    <div class="track-cover-wrap">
+      <div class="cover-placeholder">♫</div>
+    </div>
+
     <div class="track-content">
       <div class="track-kicker">RANGENAVA MUSIC ARCHIVE</div>
+
       <h3>${escapeHTML(track.title)}</h3>
-      <div class="track-artist">${escapeHTML(getArtistNames(track))}</div>
+
+      <div class="track-artist">
+        ${escapeHTML(getArtistNames(track))}
+      </div>
+
       <div class="track-divider"></div>
-      <p class="track-description">${escapeHTML(track.description || "شنیدن این اثر در آرشیو موسیقی رنگ‌نوا")}</p>
+
+      <p class="track-description">
+        ${escapeHTML(
+          track.description ||
+          "شنیدن این اثر در آرشیو موسیقی رنگ‌نوا"
+        )}
+      </p>
+
       <div class="track-actions">
-        <button class="track-button play-button" type="button">▶ پخش آهنگ</button>
-        <button class="track-button download-button" type="button">↓ دانلود MP3</button>
-        <a class="track-button detail-button" href="${detailUrl}">صفحه اختصاصی آهنگ ↗</a>
+        <button class="track-button play-button" type="button">
+          ▶ پخش آهنگ
+        </button>
+
+        <button class="track-button download-button" type="button">
+          ↓ دانلود MP3
+        </button>
+
+        <a class="track-button detail-button" href="${detailUrl}">
+          صفحه اختصاصی آهنگ ↗
+        </a>
       </div>
     </div>
   `;
@@ -705,101 +1197,195 @@ function createCard(track,index){
   const playButton=card.querySelector(".play-button");
   const downloadButton=card.querySelector(".download-button");
 
-  playButton.addEventListener("click",()=>playTrack(track,playButton));
-  downloadButton.addEventListener("click",()=>downloadTrack(track,downloadButton));
+  playButton.addEventListener("click",()=>{
+    playTrack(track,playButton);
+  });
 
-  if(index===0){
-    const placeholder=card.querySelector(".cover-placeholder");
-    if(placeholder) placeholder.style.background="#f3efe6";
-  }
+  downloadButton.addEventListener("click",()=>{
+    downloadTrack(track,downloadButton);
+  });
 
   return card;
 }
 
+/* نمایش قطعات و اعمال فیلتر */
 function renderTracks(){
-  const filtered=allTracks.filter(track=>matchesCategory(track,activeFilter));
+  const filtered=allTracks.filter(track=>{
+    return matchesCategory(track,activeFilter);
+  });
+
   archive.innerHTML="";
-  categoryButtons.forEach(button=>button.classList.toggle("active",button.dataset.filter===activeFilter));
+
+  categoryButtons.forEach(button=>{
+    button.classList.toggle(
+      "active",
+      button.dataset.filter===activeFilter
+    );
+  });
 
   if(!filtered.length){
-    archive.innerHTML='<div class="empty">در این دسته‌بندی هنوز قطعه‌ای ثبت نشده است.</div>';
-    statusBox.textContent="قطعه‌ای در این دسته‌بندی پیدا نشد.";
+    archive.innerHTML=
+      '<div class="empty">در این دسته‌بندی هنوز قطعه‌ای ثبت نشده است.</div>';
+
+    statusBox.textContent=
+      "در این دسته‌بندی قطعه‌ای پیدا نشد.";
+
     return;
   }
 
-  statusBox.textContent=filtered.length+" قطعه در این بخش";
+  statusBox.textContent=
+    filtered.length+
+    " قطعه در "+
+    (activeFilter==="all" ? "آرشیو رنگ‌نوا" : "این دسته‌بندی");
 
-  filtered.forEach((track,index)=>{
-    const card=createCard(track,index);
+  filtered.forEach(track=>{
+    const card=createCard(track);
+
     archive.appendChild(card);
-    if(track._coverUrl) updateCardCover(track);
+
+    if(track._coverUrl){
+      updateCardCover(track);
+    }
   });
 
   observeCardCovers();
 }
 
+/* کنترل دسته‌بندی‌ها */
 categoryButtons.forEach(button=>{
   button.addEventListener("click",function(){
     activeFilter=button.dataset.filter||"all";
+
     renderTracks();
-    document.getElementById("musicArchive").scrollIntoView({behavior:"smooth",block:"start"});
+
+    document.getElementById("musicArchive").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
   });
 });
 
+/* دریافت آرشیو موسیقی */
 async function loadMusic(){
   try{
     const config=window.RANGENAVA_CONFIG;
-    if(!config || !config.url || !(config.anonKey || config.publishableKey || config.publishable_key)){
-      throw new Error("تنظیمات اتصال به Supabase پیدا نشد.");
+
+    if(
+      !config ||
+      !config.url ||
+      !(
+        config.anonKey ||
+        config.publishableKey ||
+        config.publishable_key
+      )
+    ){
+      throw new Error(
+        "تنظیمات اتصال به Supabase پیدا نشد."
+      );
     }
-    if(!window.supabase) throw new Error("کتابخانه Supabase بارگذاری نشده است.");
 
-    const key=config.anonKey || config.publishableKey || config.publishable_key;
-    client=window.supabase.createClient(config.url,key);
+    if(!window.supabase){
+      throw new Error(
+        "کتابخانه Supabase بارگذاری نشده است."
+      );
+    }
 
-    const {data:tracks,error}=await client.from("tracks")
-      .select("id,title,slug,duration_seconds,cover_url,description,created_at")
+    const key=
+      config.anonKey ||
+      config.publishableKey ||
+      config.publishable_key;
+
+    client=window.supabase.createClient(
+      config.url,
+      key
+    );
+
+    /*
+     * دریافت قطعات منتشرشده و دارای وضعیت حقوقی مجاز
+     */
+    const {data:tracks,error}=await client
+      .from("tracks")
+      .select(
+        "id,title,slug,duration_seconds,cover_url,description,created_at"
+      )
       .eq("is_published",true)
-      .in("rights_status",["licensed","public_domain"])
-      .order("created_at",{ascending:false});
+      .in("rights_status",[
+        "licensed",
+        "public_domain"
+      ])
+      .order("created_at",{
+        ascending:false
+      });
 
     if(error) throw error;
 
     if(!tracks || tracks.length===0){
-      statusBox.textContent="هنوز قطعه‌ای برای نمایش منتشر نشده است.";
-      archive.innerHTML='<div class="empty">به‌زودی آثار موسیقی در این بخش قرار می‌گیرند.</div>';
+      statusBox.textContent=
+        "هنوز قطعه‌ای برای نمایش منتشر نشده است.";
+
+      archive.innerHTML=
+        '<div class="empty">به‌زودی آثار موسیقی در این بخش قرار می‌گیرند.</div>';
+
       return;
     }
 
-    allTracks=tracks.map(track=>({...track,artists:[],genres:[],_coverUrl:"",_coverRequested:false,_coverQueued:false,_audioUrl:"",_audioPreparing:false,_audioReady:false}));
+    allTracks=tracks.map(track=>({
+      ...track,
+      artists:[],
+      genres:[],
+      _coverUrl:"",
+      _coverRequested:false,
+      _coverQueued:false,
+      _audioUrl:"",
+      _audioPreparing:false,
+      _audioReady:false
+    }));
 
-    /* نمایش کارت‌ها بدون انتظار برای اطلاعات جانبی */
-    renderTracks();
-    statusBox.textContent=allTracks.length+" قطعه در آرشیو رنگ‌نوا";
+    /*
+     * قبل از نمایش نهایی کارت‌ها، اطلاعات هنرمندان
+     * و ژانرها دریافت می‌شوند تا نام خواننده و فیلترها
+     * با اطلاعات ناقص نمایش داده نشوند.
+     */
+    statusBox.textContent=
+      "در حال تکمیل اطلاعات آهنگ‌ها و هنرمندان...";
 
-    /* آماده‌سازی آدرس صوتی اولین قطعه در پس‌زمینه */
-    if(allTracks.length) prepareAudio(allTracks[0]);
+    const relations=await loadArtistData(allTracks);
 
-    /* دریافت اطلاعات هنرمندان و ژانرها در پس‌زمینه */
-    loadArtistData(allTracks).then(relations=>{
-      allTracks.forEach(track=>{
-        const related=relations.get(track.id)||{artists:[],genres:[]};
-        track.artists=related.artists;
-        track.genres=related.genres;
-        updateCardArtist(track);
-      });
-      if(activeFilter!=="all") renderTracks();
-    }).catch(error=>{
-      console.error("Relations loading error:",error);
+    allTracks.forEach(track=>{
+      const related=relations.get(track.id)||{
+        artists:[],
+        genres:[]
+      };
+
+      track.artists=related.artists;
+      track.genres=related.genres;
     });
+
+    /*
+     * اکنون کارت‌ها با اطلاعات کامل‌تر نمایش داده می‌شوند.
+     */
+    renderTracks();
+
+    /*
+     * آماده‌سازی آدرس صوتی اولین قطعه در پس‌زمینه
+     */
+    if(allTracks.length){
+      prepareAudio(allTracks[0]);
+    }
 
   }catch(error){
     console.error("Music archive error:",error);
-    statusBox.textContent="دریافت آرشیو موسیقی با خطا روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.";
+
+    statusBox.textContent=
+      "دریافت آرشیو موسیقی با خطا روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.";
+
+    archive.innerHTML=
+      '<div class="empty">در حال حاضر امکان دریافت آرشیو وجود ندارد. لطفاً کمی بعد دوباره تلاش کن.</div>';
   }
 }
 
 loadMusic();
+
 })();
 </script>
 </body>
