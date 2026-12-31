@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -6,7 +7,7 @@
 <meta name="theme-color" content="#FFFFFF">
 
 <title>پخش آهنگ | رنگ‌نوا</title>
-<meta name="description" content="شنیدن و دانلود آثار موسیقی در آرشیو رنگ‌نوا.">
+<meta name="description" content="شنیدن و دانلود آهنگ در صفحه اختصاصی موسیقی رنگ‌نوا.">
 <meta name="robots" content="index,follow">
 
 <link rel="canonical" href="https://rangenava.github.io/rangenava/music/track.html">
@@ -14,7 +15,7 @@
 
 <meta property="og:type" content="music.song">
 <meta property="og:locale" content="fa_IR">
-<meta property="og:title" content="آرشیو موسیقی رنگ‌نوا">
+<meta property="og:title" content="پخش آهنگ | رنگ‌نوا">
 <meta property="og:description" content="شنیدن و دانلود آثار موسیقی در رنگ‌نوا">
 <meta property="og:url" content="https://rangenava.github.io/rangenava/music/track.html">
 <meta property="og:image" content="https://rangenava.github.io/rangenava/logo-rangenava.jpg">
@@ -23,12 +24,14 @@
 :root{
   color-scheme:light;
   --bg:#fff;
+  --surface:#fff;
+  --soft:#faf9f6;
   --text:#171717;
-  --muted:#666;
+  --muted:#777;
   --gold:#9a742f;
   --gold-dark:#79591f;
-  --line:#e3e0d8;
-  --shadow:0 14px 40px rgba(0,0,0,.08);
+  --line:#e8e4dc;
+  --shadow:0 18px 55px rgba(0,0,0,.07);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -41,12 +44,13 @@ body{
 }
 a{color:inherit;text-decoration:none}
 button{font:inherit}
-.wrap{width:min(1050px,92%);margin:auto}
+.wrap{width:min(1080px,92%);margin:auto}
 
+/* Header */
 .header{
   position:sticky;
   top:0;
-  z-index:10;
+  z-index:20;
   background:rgba(255,255,255,.97);
   border-bottom:1px solid var(--line);
   backdrop-filter:blur(12px);
@@ -60,13 +64,18 @@ button{font:inherit}
 }
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{
-  width:53px;height:53px;
+  width:53px;
+  height:53px;
   object-fit:contain;
   border:1px solid #ddd;
-  border-radius:10px;
+  border-radius:12px;
   padding:3px;
 }
-.brand-name{font-weight:800;font-size:1.05rem;line-height:1.4}
+.brand-name{
+  font-weight:800;
+  font-size:1.05rem;
+  line-height:1.4;
+}
 .brand-name small{
   display:block;
   direction:ltr;
@@ -76,35 +85,82 @@ button{font:inherit}
   font-size:.65rem;
 }
 .nav{display:flex;gap:20px;font-size:.88rem}
-.nav a:hover{color:var(--gold-dark)}
+.nav a{transition:color .2s}
+.nav a:hover,.nav a.active{color:var(--gold-dark)}
 
+/* Breadcrumb */
 .breadcrumb{
-  padding:22px 0 8px;
+  padding:22px 0 15px;
   color:var(--muted);
-  font-size:.83rem;
+  font-size:.82rem;
 }
 .breadcrumb a{color:var(--gold-dark)}
-.main{padding:20px 0 55px}
+.breadcrumb span{margin:0 5px}
+
+/* Main */
+.main{padding:10px 0 65px}
+.page-heading{
+  margin:0 0 20px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.page-heading .music-icon{
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:#f7f2e7;
+  color:var(--gold-dark);
+  font-size:1.35rem;
+}
+.page-heading h2{
+  margin:0;
+  font-size:1.12rem;
+  font-weight:800;
+}
+.page-heading p{
+  margin:2px 0 0;
+  color:var(--muted);
+  font-size:.78rem;
+}
+
+/* Track card */
 .track-layout{
   display:grid;
-  grid-template-columns:minmax(280px,420px) minmax(0,1fr);
-  gap:38px;
+  grid-template-columns:minmax(0,430px) minmax(0,1fr);
+  gap:42px;
   align-items:center;
-  padding:28px;
+  padding:30px;
   border:1px solid var(--line);
-  border-radius:24px;
-  background:#fff;
+  border-radius:25px;
+  background:var(--surface);
   box-shadow:var(--shadow);
+}
+.cover-column{min-width:0}
+.cover-label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+  color:var(--muted);
+  font-size:.78rem;
+}
+.cover-label strong{
+  color:var(--gold-dark);
+  font-weight:700;
 }
 .cover-area{
   width:100%;
   aspect-ratio:1/1;
   overflow:hidden;
-  border-radius:17px;
+  border-radius:19px;
   background:linear-gradient(145deg,#f0eee8,#fafafa);
   border:1px solid #e7e2d7;
   display:grid;
   place-items:center;
+  box-shadow:0 12px 30px rgba(0,0,0,.09);
 }
 .cover-area img{
   width:100%;
@@ -112,87 +168,180 @@ button{font:inherit}
   object-fit:cover;
   display:block;
 }
-.cover-placeholder{font-size:5rem;color:var(--gold)}
+.cover-placeholder{
+  font-size:5rem;
+  color:var(--gold);
+}
+
+/* Track information */
 .info{min-width:0}
-.kicker{
+.content-type{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 13px;
+  border:1px solid #e8dcc2;
+  background:#faf7ef;
   color:var(--gold-dark);
+  border-radius:30px;
   font-size:.78rem;
   font-weight:bold;
-  letter-spacing:1px;
+}
+.content-type .dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--gold);
+}
+.kicker{
+  margin-top:17px;
+  color:var(--muted);
+  font-size:.72rem;
+  letter-spacing:2px;
+  direction:ltr;
+  text-align:right;
 }
 h1{
-  margin:10px 0 0;
-  font-size:clamp(2rem,4vw,3rem);
+  margin:5px 0 0;
+  font-size:clamp(2rem,4vw,3.15rem);
   line-height:1.5;
+  font-weight:900;
 }
 .artist{
   color:var(--gold-dark);
-  font-size:1.15rem;
+  font-size:1.2rem;
   font-weight:bold;
-  margin-top:3px;
+  margin-top:4px;
 }
 .latin{
   direction:ltr;
   text-align:right;
-  color:#777;
+  color:#888;
   font-size:.85rem;
+  margin-top:3px;
 }
 .divider{
   width:65px;
   height:3px;
   background:var(--gold);
   border-radius:5px;
-  margin:20px 0 14px;
+  margin:21px 0 17px;
+}
+.description-title{
+  font-size:.88rem;
+  font-weight:bold;
+  margin:0 0 7px;
 }
 .description{
-  color:#555;
-  font-size:.94rem;
+  color:#666;
+  font-size:.91rem;
   white-space:pre-wrap;
-  margin:0 0 22px;
+  margin:0 0 23px;
+  line-height:2.1;
 }
-.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Actions */
+.actions{
+  display:flex;
+  gap:11px;
+  flex-wrap:wrap;
+}
 .btn{
   border:1px solid #171717;
   background:#171717;
   color:white;
-  border-radius:12px;
-  padding:12px 19px;
+  border-radius:13px;
+  padding:13px 20px;
   font-weight:bold;
   cursor:pointer;
-  min-width:145px;
+  min-width:155px;
+  transition:.2s;
 }
-.btn:hover{background:var(--gold-dark);border-color:var(--gold-dark)}
+.btn:hover{
+  background:var(--gold-dark);
+  border-color:var(--gold-dark);
+  transform:translateY(-1px);
+}
 .btn.secondary{
   background:white;
   color:var(--gold-dark);
   border-color:var(--gold);
 }
-.btn:disabled{opacity:.55;cursor:wait}
-.player-box{
-  margin-top:25px;
-  padding:20px;
-  background:#faf8f3;
-  border:1px solid #e4d8bd;
-  border-radius:16px;
+.btn.secondary:hover{
+  background:#faf7ef;
 }
-.player-box h2{font-size:1rem;margin:0 0 12px}
-audio{width:100%;display:block}
-.status{
-  margin-top:15px;
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+
+/* Player */
+.player-box{
+  margin-top:22px;
+  padding:22px 25px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-radius:19px;
+}
+.player-heading{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:13px;
+}
+.player-icon{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:#eee8da;
+  color:var(--gold-dark);
+  font-size:1.25rem;
+}
+.player-heading h2{
+  font-size:1rem;
+  margin:0;
+}
+.player-heading p{
+  margin:2px 0 0;
   color:var(--muted);
-  font-size:.85rem;
+  font-size:.76rem;
+}
+audio{
+  width:100%;
+  display:block;
+  height:42px;
+}
+.status{
+  margin-top:13px;
+  color:var(--muted);
+  font-size:.82rem;
   min-height:25px;
 }
-.back-link{
-  display:inline-block;
+
+/* Bottom navigation */
+.bottom-links{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
   margin-top:25px;
+}
+.back-link{
   color:var(--gold-dark);
   font-weight:bold;
+  font-size:.88rem;
 }
+.home-link{
+  color:var(--muted);
+  font-size:.85rem;
+}
+.back-link:hover,.home-link:hover{color:#171717}
+
+/* Footer */
 .footer{
   border-top:1px solid var(--line);
   padding:25px 0;
-  color:#666;
+  color:#777;
   font-size:.83rem;
 }
 .footer-inner{
@@ -204,27 +353,52 @@ audio{width:100%;display:block}
 }
 .footer strong{color:#171717}
 
+/* Mobile */
 @media(max-width:760px){
   .topbar{min-height:68px}
-  .nav{gap:12px;font-size:.8rem}
+  .nav{gap:13px;font-size:.8rem}
+
+  .breadcrumb{padding:17px 0 12px}
+  .main{padding-top:8px}
+
+  .page-heading{margin-bottom:14px}
+  .page-heading .music-icon{
+    width:38px;
+    height:38px;
+  }
+
   .track-layout{
     grid-template-columns:1fr;
     gap:22px;
-    padding:15px;
-    border-radius:18px;
+    padding:16px;
+    border-radius:19px;
   }
-  .cover-area{max-width:520px;margin:auto}
-  .info{padding:0 4px 8px}
-  h1{font-size:2rem}
-  .artist{font-size:1rem}
+  .cover-column{width:100%}
+  .cover-area{
+    max-width:440px;
+    margin:auto;
+    border-radius:16px;
+  }
+  .info{padding:0 3px 5px}
+  .kicker{margin-top:13px}
+  h1{font-size:2.1rem}
+  .artist{font-size:1.08rem}
+  .description{font-size:.88rem}
   .btn{flex:1;min-width:0}
+  .player-box{
+    margin-top:15px;
+    padding:17px;
+  }
 }
+
 @media(max-width:420px){
-  .nav{gap:9px;font-size:.74rem}
+  .nav{gap:10px;font-size:.74rem}
   .brand img{width:44px;height:44px}
   .brand-name{font-size:.9rem}
+  .track-layout{padding:13px}
   .actions{flex-direction:column}
   .btn{width:100%}
+  .bottom-links{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
@@ -243,7 +417,7 @@ audio{width:100%;display:block}
 
     <nav class="nav">
       <a href="../index.html">خانه</a>
-      <a href="./">آرشیو موسیقی</a>
+      <a href="./" class="active" aria-current="page">موسیقی</a>
     </nav>
   </div>
 </header>
@@ -252,19 +426,40 @@ audio{width:100%;display:block}
 
   <div class="breadcrumb">
     <a href="../index.html">خانه</a>
-    <span> ← </span>
-    <a href="./">آرشیو موسیقی</a>
-    <span> ← </span>
-    <span>صفحه آهنگ</span>
+    <span>←</span>
+    <a href="./">موسیقی</a>
+    <span>←</span>
+    <span>پخش آهنگ</span>
+  </div>
+
+  <div class="page-heading">
+    <div class="music-icon">♫</div>
+    <div>
+      <h2>صفحه اختصاصی موسیقی</h2>
+      <p>شنیدن و دانلود آهنگ از آرشیو رنگ‌نوا</p>
+    </div>
   </div>
 
   <section class="track-layout">
 
-    <div class="cover-area" id="coverArea">
-      <div class="cover-placeholder">♫</div>
+    <div class="cover-column">
+      <div class="cover-label">
+        <strong>جلد رسمی آهنگ</strong>
+        <span>RANGENAVA MUSIC</span>
+      </div>
+
+      <div class="cover-area" id="coverArea">
+        <div class="cover-placeholder">♫</div>
+      </div>
     </div>
 
     <div class="info">
+
+      <div class="content-type">
+        <span class="dot"></span>
+        آهنگ | موسیقی
+      </div>
+
       <div class="kicker">RANGENAVA MUSIC ARCHIVE</div>
 
       <h1 id="trackTitle">در حال دریافت اطلاعات آهنگ...</h1>
@@ -272,6 +467,8 @@ audio{width:100%;display:block}
       <div class="latin" id="trackLatin"></div>
 
       <div class="divider"></div>
+
+      <h2 class="description-title">درباره این آهنگ</h2>
 
       <p class="description" id="trackDescription">
         لطفاً کمی صبر کنید...
@@ -288,16 +485,26 @@ audio{width:100%;display:block}
       </div>
 
       <div class="status" id="statusMessage"></div>
-    </div>
 
+    </div>
   </section>
 
   <section class="player-box" id="playerBox">
-    <h2 id="nowPlaying">پخش‌کننده موسیقی رنگ‌نوا</h2>
+    <div class="player-heading">
+      <div class="player-icon">♫</div>
+      <div>
+        <h2 id="nowPlaying">پخش‌کننده موسیقی رنگ‌نوا</h2>
+        <p>پخش مستقیم این آهنگ از آرشیو رنگ‌نوا</p>
+      </div>
+    </div>
+
     <audio id="audioPlayer" controls controlsList="nodownload" preload="none"></audio>
   </section>
 
-  <a class="back-link" href="./">← بازگشت به آرشیو موسیقی</a>
+  <div class="bottom-links">
+    <a class="back-link" href="./">← بازگشت به آرشیو موسیقی</a>
+    <a class="home-link" href="../index.html">بازگشت به صفحه اصلی رنگ‌نوا</a>
+  </div>
 
 </main>
 
@@ -664,7 +871,6 @@ async function init(){
 
     track = data;
 
-    // نمایش فوری اطلاعات اصلی آهنگ
     titleBox.textContent = track.title || "بدون عنوان";
     artistBox.textContent = "در حال دریافت نام هنرمند...";
     latinBox.textContent = getLatinTitle();
@@ -675,13 +881,11 @@ async function init(){
     nowPlaying.textContent =
       "پخش‌کننده موسیقی رنگ‌نوا — " + track.title;
 
-    // فعال‌سازی زودتر دکمه‌ها
     playButton.addEventListener("click",playTrack);
     downloadButton.addEventListener("click",downloadTrack);
 
     setStatus("اطلاعات آهنگ دریافت شد؛ در حال بارگذاری جلد و هنرمند...");
 
-    // دریافت هم‌زمان جلد و اطلاعات هنرمند
     const artistTask = loadArtists().then(() => {
       artistBox.textContent = getArtistText();
       latinBox.textContent =
