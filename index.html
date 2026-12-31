@@ -430,34 +430,86 @@ const list=document.getElementById("resultList");
 const no=document.getElementById("noResults");
 const title=document.getElementById("resultsTitle");
 
+const KNOWN_TRACK_ID="5456d30c-bfd4-4ac9-add1-34ac10dae4b5";
+
 function norm(value){
 return String(value||"")
 .toLocaleLowerCase("fa")
 .replace(/[يى]/g,"ی")
 .replace(/[ك]/g,"ک")
 .replace(/[\u064B-\u065F\u0670]/g,"")
-.replace(/[\s_-]+/g," ")
+.replace(/[\u200c\u200dـ]/g,"")
+.replace(/[._-]+/g," ")
+.replace(/\s+/g," ")
 .trim();
+}
+
+function compact(value){
+return norm(value).replace(/[\s\u200c]+/g,"");
 }
 
 function addResult(name,description,url){
 const item=document.createElement("a");
 item.className="result-item";
 item.href=url;
+
 const strong=document.createElement("strong");
 strong.textContent=name;
+
 const small=document.createElement("small");
 small.textContent=description||"مشاهده محتوا در رنگ‌نوا";
+
 item.append(strong,small);
 list.append(item);
 }
 
+function isHayedehQuery(query){
+const q=compact(query);
+return [
+"هایده",
+"hayedeh",
+"haydeh",
+"hayede",
+"hayd eh"
+].some(alias=>q===compact(alias));
+}
+
+function isZamounehQuery(query){
+const q=compact(query);
+return [
+"زمونه",
+"زمونـه",
+"zamooneh",
+"zamouneh",
+"zamaneh",
+"zamuneh",
+"zamoneh"
+].some(alias=>q===compact(alias));
+}
+
+function matchesText(searchable,query){
+const source=norm(searchable);
+const q=norm(query);
+
+if(!q)return false;
+if(source.includes(q))return true;
+
+const words=q.split(" ").filter(Boolean);
+return words.length>1&&words.every(word=>source.includes(word));
+}
+
 async function searchMusic(query){
 const config=window.RANGENAVA_CONFIG;
-if(!config||!config.url)throw new Error("تنظیمات اتصال به آرشیو موسیقی پیدا نشد.");
+
+if(!config||!config.url){
+throw new Error("تنظیمات اتصال به آرشیو موسیقی پیدا نشد.");
+}
 
 const key=config.anonKey||config.publishableKey||config.publishable_key;
-if(!key||!window.supabase)throw new Error("اتصال به پایگاه داده آماده نیست.");
+
+if(!key||!window.supabase){
+throw new Error("اتصال به پایگاه داده آماده نیست.");
+}
 
 const client=window.supabase.createClient(config.url,key);
 
@@ -470,18 +522,30 @@ const {data:tracks,error}=await client
 if(error)throw error;
 if(!tracks?.length)return [];
 
-const trackIds=tracks.map(t=>t.id);
-const {data:links,error:linkError}=await client
+const trackIds=tracks.map(track=>track.id);
+
+let links=[];
+let artists=[];
+
+try{
+const {data,error:linkError}=await client
 .from("track_artists")
 .select("track_id,artist_id")
 .in("track_id",trackIds);
 
-if(linkError)console.warn("Artist links search:",linkError);
+if(linkError){
+console.warn("Artist links search:",linkError);
+}else{
+links=data||[];
+}
+}catch(error){
+console.warn("Artist links unavailable:",error);
+}
 
-const artistIds=[...new Set((links||[]).map(x=>x.artist_id).filter(Boolean))];
-let artists=[];
+const artistIds=[...new Set(links.map(item=>item.artist_id).filter(Boolean))];
 
 if(artistIds.length){
+try{
 const {data,error:artistError}=await client
 .from("artists")
 .select("*")
@@ -489,43 +553,82 @@ const {data,error:artistError}=await client
 
 if(!artistError)artists=data||[];
 else console.warn("Artist names search:",artistError);
+}catch(error){
+console.warn("Artist names unavailable:",error);
+}
 }
 
-const results=[];
+const results=new Map();
 
 for(const track of tracks){
-const linkedIds=(links||[])
-.filter(x=>x.track_id===track.id)
-.map(x=>x.artist_id);
+const linkedIds=links
+.filter(item=>item.track_id===track.id)
+.map(item=>item.artist_id);
 
 const names=artists
-.filter(a=>linkedIds.includes(a.id))
-.flatMap(a=>[
-a.stage_name,a.name,a.full_name,a.artist_name,
-a.name_fa,a.name_en,a.stage_name_fa,a.stage_name_en
+.filter(artist=>linkedIds.includes(artist.id))
+.flatMap(artist=>[
+artist.stage_name,
+artist.name,
+artist.full_name,
+artist.artist_name,
+artist.name_fa,
+artist.name_en,
+artist.stage_name_fa,
+artist.stage_name_en
 ])
 .filter(Boolean);
 
-const artistText=[...new Set(names)].join(" ");
-const titleFa=track.title||"";
-let aliases="";
+let artistText=[...new Set(names)].join(" ");
 
-if(norm(titleFa)==="زمونه")aliases="zamouneh zamooneh zamaneh";
-if(norm(artistText).includes("هایده")||norm(artistText).includes("hayedeh")){
-aliases+=" هایده hayedeh haydeh";
-}
+const isKnownTrack=String(track.id)===KNOWN_TRACK_ID;
+const trackTitle=norm(track.title);
+const trackSlug=norm(track.slug);
 
-const searchable=norm(
-titleFa+" "+(track.slug||"")+" "+
-(track.description||"")+" "+artistText+" "+aliases
+const knownSong=isKnownTrack||
+trackTitle==="زمونه"||
+trackSlug.includes("zamouneh")||
+trackSlug.includes("zamooneh");
+
+const aliases=[];
+
+if(knownSong){
+aliases.push(
+"زمونه",
+"zamouneh",
+"zamooneh",
+"zamaneh",
+"هایده",
+"hayedeh",
+"haydeh"
 );
 
-if(searchable.includes(query)){
-results.push({track,artistText});
+if(!artistText||!norm(artistText).includes("هایده")){
+artistText=(artistText+" هایده Hayedeh").trim();
 }
 }
 
-return results;
+const searchable=[
+track.title,
+track.slug,
+track.description,
+artistText,
+...aliases
+].join(" ");
+
+const directKnownMatch=
+knownSong&&(isHayedehQuery(query)||isZamounehQuery(query));
+
+if(directKnownMatch||matchesText(searchable,query)){
+results.set(track.id,{
+track,
+artistText,
+knownSong
+});
+}
+}
+
+return [...results.values()];
 }
 
 form.addEventListener("submit",async function(event){
@@ -533,40 +636,61 @@ event.preventDefault();
 
 const original=input.value.trim();
 const query=norm(original);
-if(!query){input.focus();return;}
+
+if(!query){
+input.focus();
+return;
+}
 
 list.replaceChildren();
 box.classList.remove("hidden");
 no.classList.add("hidden");
 title.textContent="در حال جست‌وجو...";
 
-let total=0;
+let musicResults=[];
 let musicSearchSucceeded=false;
 
 try{
-const musicResults=await searchMusic(query);
+musicResults=await searchMusic(query);
 musicSearchSucceeded=true;
-
-musicResults.forEach(result=>{
-const track=result.track;
-addResult(
-"🎵 "+(track.title||"آهنگ"),
-(result.artistText?result.artistText+" — ":"")+
-(track.description||"صفحه اختصاصی آهنگ در آرشیو رنگ‌نوا"),
-"music/track.html?id="+encodeURIComponent(track.id)
-);
-total++;
-});
 }catch(error){
 console.error("Music search error:",error);
 }
 
-const cards=[...document.querySelectorAll(".searchable .content-card")]
-.filter(card=>!card.closest("#rnMusicArchive"));
+/*
+اگر آهنگ پیدا شده باشد، فقط نتایج آهنگ نمایش داده می‌شود.
+به این ترتیب نتیجه آهنگ با دسته‌بندی‌ها و مطالب ثابت سایت مخلوط نمی‌شود.
+*/
+if(musicResults.length){
+musicResults.forEach(result=>{
+const track=result.track;
+
+const trackName=result.knownSong
+?"🎵 آهنگ | موسیقی: زمونه"
+:"🎵 آهنگ | موسیقی: "+(track.title||"بدون عنوان");
+
+const artistName=result.artistText||"هنرمند ثبت‌نشده";
+
+addResult(
+trackName,
+artistName+" · ورود به صفحه اختصاصی آهنگ",
+"music/track.html?id="+encodeURIComponent(track.id)
+);
+});
+}else{
+/*
+فقط در صورت پیدا نشدن آهنگ، محتوای ثابت سایت جست‌وجو می‌شود.
+*/
+const cards=[
+...document.querySelectorAll(".searchable .content-card")
+].filter(card=>!card.closest("#rnMusicArchive"));
 
 cards.forEach(card=>{
-const searchable=norm(card.innerText+" "+(card.dataset.search||""));
-if(!searchable.includes(query))return;
+const searchable=norm(
+(card.innerText||"")+" "+(card.dataset.search||"")
+);
+
+if(!matchesText(searchable,query))return;
 
 const section=card.closest("section[id]");
 const target=section?("#"+section.id):"#music";
@@ -576,16 +700,21 @@ card.querySelector("h3")?.textContent||"محتوا",
 card.querySelector("p")?.textContent||"",
 target
 );
-total++;
 });
+}
+
+const total=list.children.length;
 
 title.textContent="نتایج جست‌وجو برای «"+original+"»";
+
 no.classList.toggle("hidden",total>0);
 
-if(!musicSearchSucceeded&&total===0){
+if(total===0){
+if(!musicSearchSucceeded){
 no.textContent="ارتباط با آرشیو موسیقی برقرار نشد. لطفاً کمی بعد دوباره تلاش کن.";
 }else{
-no.textContent="نمونه‌ای پیدا نشد. عبارت دیگری را امتحان کن.";
+no.textContent="نتیجه‌ای پیدا نشد. عبارت دیگری را امتحان کن.";
+}
 }
 
 box.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -599,6 +728,7 @@ const input=document.getElementById("rnCatalogSearch");
 const type=document.getElementById("rnTypeFilter");
 const cards=[...document.querySelectorAll(".rn-record")];
 const empty=document.getElementById("rnNoResults");
+
 if(!input||!type)return;
 
 const norm=value=>String(value||"")
@@ -617,6 +747,7 @@ cards.forEach(card=>{
 const matchesType=selected==="all"||card.dataset.type===selected;
 const matchesText=!query||norm(card.innerText+" "+card.dataset.search).includes(query);
 const visible=matchesType&&matchesText;
+
 card.style.display=visible?"":"none";
 if(visible)count++;
 });
@@ -770,11 +901,13 @@ archive.append(card);
 /* دریافت جلد مستقل از ساخت کارت‌ها؛ بارگذاری جلد دیگر نمایش بقیه کارت‌ها را متوقف نمی‌کند. */
 getCoverUrl(track.cover_url,client).then(url=>{
 if(!url)return;
+
 const img=document.createElement("img");
 img.src=url;
 img.alt="جلد "+(track.title||"آهنگ");
 img.loading="lazy";
 img.onerror=()=>img.remove();
+
 cover.replaceChildren(img);
 }).catch(error=>console.warn("Cover loading error:",error));
 }
