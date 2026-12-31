@@ -12,77 +12,32 @@
 
 <style>
 :root{
---gold:#9a742f;
---gold2:#79591f;
---text:#171717;
---muted:#555;
---line:#dedede;
---shadow:0 10px 28px rgba(0,0,0,.06);
+--gold:#9a742f;--gold2:#79591f;--text:#171717;
+--muted:#555;--line:#dedede;--shadow:0 10px 28px rgba(0,0,0,.06)
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:100px}
-body{
-margin:0;background:#fff;color:var(--text);
-font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.85
-}
+body{margin:0;background:#fff;color:var(--text);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.85}
 a{color:inherit;text-decoration:none}
 button,input,select{font:inherit}
 .wrap{width:min(1160px,92%);margin-inline:auto}
 .skip{position:absolute;top:-60px;right:1rem;background:#171717;color:#fff;padding:.5rem 1rem;z-index:20}
 .skip:focus{top:1rem}
-
-.site-header{
-position:sticky;top:0;z-index:10;
-background:rgba(255,255,255,.98);
-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)
-}
-.topbar{
-display:flex;align-items:center;justify-content:space-between;
-gap:1.5rem;min-height:82px
-}
+.site-header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.98);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:82px}
 .brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.brand img{
-width:58px;height:58px;object-fit:contain;
-border-radius:12px;border:1px solid #ddd;padding:3px
-}
+.brand img{width:58px;height:58px;object-fit:contain;border-radius:12px;border:1px solid #ddd;padding:3px}
 .brand-title{font-weight:800;font-size:1.1rem}
-.brand-title small{
-display:block;direction:ltr;text-align:right;
-color:var(--gold2);font-size:.68rem;letter-spacing:2.5px
-}
-.nav{
-display:flex;align-items:center;gap:clamp(10px,2vw,24px);
-flex-wrap:wrap;color:#292929;font-size:.9rem
-}
-.nav a{
-padding:.4rem 0;border-bottom:2px solid transparent;
-transition:.2s
-}
+.brand-title small{display:block;direction:ltr;text-align:right;color:var(--gold2);font-size:.68rem;letter-spacing:2.5px}
+.nav{display:flex;align-items:center;gap:clamp(10px,2vw,24px);flex-wrap:wrap;color:#292929;font-size:.9rem}
+.nav a{padding:.4rem 0;border-bottom:2px solid transparent;transition:.2s}
 .nav a:hover,.nav a:focus-visible{color:var(--gold2);border-color:var(--gold)}
-.nav-cta,.button{
-display:inline-flex;align-items:center;justify-content:center;
-gap:.5rem;border:1px solid #171717;background:#171717;
-color:#fff;border-radius:12px;padding:.7rem 1rem;
-font-weight:800;cursor:pointer
-}
+.nav-cta,.button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid #171717;background:#171717;color:#fff;border-radius:12px;padding:.7rem 1rem;font-weight:800;cursor:pointer}
 .nav-cta{white-space:nowrap;font-size:.86rem}
-
 .hero{padding:clamp(46px,8vw,90px) 0 48px;position:relative;overflow:hidden}
-.hero:before{
-content:"";position:absolute;width:390px;height:390px;
-border:1px solid #b08a4520;border-radius:50%;
-top:-210px;left:-120px;pointer-events:none
-}
-.hero-grid{
-display:grid;grid-template-columns:1.15fr .85fr;
-align-items:center;gap:35px
-}
-.eyebrow{
-display:inline-flex;align-items:center;gap:8px;
-color:var(--gold2);border:1px solid #d8c69f;
-border-radius:999px;padding:.25rem .8rem;
-font-size:.82rem;background:#faf7f0
-}
+.hero:before{content:"";position:absolute;width:390px;height:390px;border:1px solid #b08a4520;border-radius:50%;top:-210px;left:-120px;pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:35px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--gold2);border:1px solid #d8c69f;border-radius:999px;padding:.25rem .8rem;font-size:.82rem;background:#faf7f0}
 .eyebrow:before{content:"✦"}
 .hero h1{font-size:clamp(2.1rem,5vw,4rem);line-height:1.3;margin:1rem 0}
 .hero h1 span{color:var(--gold2)}
@@ -90,236 +45,103 @@ font-size:.82rem;background:#faf7f0
 .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem}
 .button.secondary{background:#fff;color:#171717;border-color:var(--gold)}
 .hero-art{display:grid;place-items:center;position:relative;min-height:300px}
-.hero-logo{
-width:min(330px,88%);height:auto;object-fit:contain;
-border-radius:14px;background:#fff;border:1px solid #ddd;
-padding:10px;box-shadow:var(--shadow);display:block
-}
-.orbit{
-position:absolute;width:min(365px,90%);aspect-ratio:1;
-border:1px solid #b08a4520;border-radius:50%;pointer-events:none
-}
-.orbit:before,.orbit:after{
-content:"";position:absolute;width:9px;height:9px;
-border-radius:50%;background:var(--gold)
-}
-.orbit:before{top:12%;right:17%}
-.orbit:after{bottom:16%;left:10%}
-
-.search-panel{
-margin-top:1.7rem;background:#f4f4f4;padding:7px;
-border:1px solid #ddd;border-radius:16px;
-display:flex;gap:8px;max-width:740px;box-shadow:var(--shadow)
-}
-.search-panel input{
-flex:1;min-width:0;border:0;outline:0;
-background:transparent;color:#171717;padding:.75rem .9rem
-}
+.hero-logo{width:min(330px,88%);height:auto;object-fit:contain;border-radius:14px;background:#fff;border:1px solid #ddd;padding:10px;box-shadow:var(--shadow);display:block}
+.orbit{position:absolute;width:min(365px,90%);aspect-ratio:1;border:1px solid #b08a4520;border-radius:50%;pointer-events:none}
+.orbit:before,.orbit:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.orbit:before{top:12%;right:17%}.orbit:after{bottom:16%;left:10%}
+.search-panel{margin-top:1.7rem;background:#f4f4f4;padding:7px;border:1px solid #ddd;border-radius:16px;display:flex;gap:8px;max-width:740px;box-shadow:var(--shadow)}
+.search-panel input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#171717;padding:.75rem .9rem}
 .search-panel input::placeholder{color:#777}
-.search-panel button{
-border:0;border-radius:11px;background:#171717;color:#fff;
-font-weight:800;padding:.7rem 1.2rem;cursor:pointer
-}
+.search-panel button{border:0;border-radius:11px;background:#171717;color:#fff;font-weight:800;padding:.7rem 1.2rem;cursor:pointer}
 .search-help{color:#666;font-size:.8rem;margin:.55rem .2rem 0}
 .quicklinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem}
-.quicklinks a{
-border:1px solid #ddd;border-radius:999px;
-padding:.25rem .8rem;font-size:.82rem;color:#292929
-}
+.quicklinks a{border:1px solid #ddd;border-radius:999px;padding:.25rem .8rem;font-size:.82rem;color:#292929}
 .quicklinks a:hover{border-color:var(--gold);color:var(--gold2)}
-
 section{padding:28px 0}
-.section-head{
-display:flex;align-items:end;justify-content:space-between;
-gap:14px;margin-bottom:18px
-}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:18px}
 .section-head h2{margin:0;font-size:clamp(1.25rem,2.5vw,1.65rem)}
 .section-head p{margin:.2rem 0 0;color:var(--muted);font-size:.9rem}
 .tiny-label{color:var(--gold2);font-size:.83rem}
-
-.category-grid{
-display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px
-}
-.category{
-display:flex;align-items:center;gap:10px;min-height:88px;
-padding:14px;background:#fff;border:1px solid var(--line);
-border-radius:15px;box-shadow:var(--shadow);transition:.2s
-}
-.category:hover,.content-card:hover{
-transform:translateY(-3px);border-color:#b08a45
-}
+.category-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.category{display:flex;align-items:center;gap:10px;min-height:88px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);transition:.2s}
+.category:hover,.content-card:hover{transform:translateY(-3px);border-color:#b08a45}
 .category .icon{font-size:1.7rem}
 .category strong{display:block;font-size:.95rem}
 .category small{display:block;color:var(--muted);font-size:.76rem}
-
-.cards{
-display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px
-}
-.content-card{
-overflow:hidden;border:1px solid var(--line);
-border-radius:16px;background:#fff;box-shadow:var(--shadow);
-transition:.2s
-}
-.card-cover{
-height:130px;display:grid;place-items:center;
-font-size:2.7rem;background:linear-gradient(135deg,#eee,#fafafa)
-}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.content-card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);transition:.2s}
+.card-cover{height:130px;display:grid;place-items:center;font-size:2.7rem;background:linear-gradient(135deg,#eee,#fafafa)}
 .cover-green{background:linear-gradient(135deg,#e6eee8,#fafafa)}
 .cover-purple{background:linear-gradient(135deg,#eee8f2,#fafafa)}
 .cover-blue{background:linear-gradient(135deg,#e8eef3,#fafafa)}
 .card-content{padding:13px 14px 16px}
 .card-content h3{margin:0 0 4px;font-size:1rem}
 .card-content p{margin:0;color:var(--muted);font-size:.85rem}
-.card-tag{
-display:inline-block;margin-top:10px;color:var(--gold2);
-font-size:.75rem;border:1px solid #c8b58e;
-border-radius:999px;padding:.05rem .55rem
-}
-.style-grid{
-display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-gap:12px;margin-top:16px
-}
-.instrument-grid{
-display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px
-}
-.instrument{
-border:1px solid var(--line);border-radius:13px;
-padding:12px;background:#fff;text-align:center;box-shadow:var(--shadow)
-}
+.card-tag{display:inline-block;margin-top:10px;color:var(--gold2);font-size:.75rem;border:1px solid #c8b58e;border-radius:999px;padding:.05rem .55rem}
+.style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.instrument-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.instrument{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff;text-align:center;box-shadow:var(--shadow)}
 .instrument .icon{font-size:1.65rem;display:block}
 .instrument strong{display:block;font-size:.9rem}
 .instrument small{color:var(--muted);font-size:.75rem}
 .style-grid .category{min-height:76px}
-
-.feature{
-display:grid;grid-template-columns:1.2fr .8fr;
-align-items:center;gap:22px;border:1px solid var(--line);
-border-radius:20px;padding:clamp(20px,4vw,34px);
-background:#fafafa;overflow:hidden
-}
+.feature{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:22px;border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,34px);background:#fafafa;overflow:hidden}
 .feature h3{margin:0 0 .4rem;font-size:1.35rem}
 .feature p{margin:.2rem 0 1rem;color:var(--muted)}
-.feature-visual{
-min-height:190px;display:grid;place-items:center;
-border-radius:15px;background:linear-gradient(135deg,#eee,#fafafa);
-font-size:4.5rem
-}
+.feature-visual{min-height:190px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#eee,#fafafa);font-size:4.5rem}
 .event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.event-card{
-padding:17px;border:1px solid var(--line);
-border-radius:15px;background:#fff;box-shadow:var(--shadow)
-}
+.event-card{padding:17px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:var(--shadow)}
 .event-card .event-icon{font-size:1.8rem}
 .event-card h3{margin:.3rem 0}
 .event-card p{margin:0;color:var(--muted);font-size:.88rem}
 .event-card small{display:inline-block;margin-top:.8rem;color:var(--gold2)}
-.notice{
-border:1px dashed #c8b58e;border-radius:14px;
-padding:16px;color:#444;background:#fafafa;font-size:.88rem
-}
-.results{
-margin-top:18px;border:1px solid var(--line);
-border-radius:14px;padding:15px;background:#f8f8f8
-}
+.notice{border:1px dashed #c8b58e;border-radius:14px;padding:16px;color:#444;background:#fafafa;font-size:.88rem}
+.results{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:15px;background:#f8f8f8}
 .results h3{margin:0 0 8px}
 .result-list{display:grid;gap:8px}
-.result-item{
-display:block;padding:10px 12px;border-radius:10px;
-background:#fff;border:1px solid #ddd
-}
+.result-item{display:block;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #ddd}
 .result-item:hover{border-color:var(--gold)}
 .result-item strong{display:block}
 .result-item small{color:var(--muted)}
 .empty{color:var(--muted);padding:10px 0}
 .hidden{display:none!important}
-
 .rn-extra{padding:54px 0;border-top:1px solid #eee}
 .rn-wrap{width:min(1160px,92%);margin:auto}
 .rn-kicker{color:var(--gold2);font-size:.88rem}
 .rn-title{font-size:clamp(1.55rem,3vw,2.25rem);margin:.35rem 0 1rem}
 .rn-intro{max-width:760px;line-height:2;color:#555}
-.rn-grid{
-display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-gap:14px;margin-top:24px
-}
-.rn-card{
-border:1px solid var(--line);border-radius:16px;
-background:#fff;padding:18px;min-height:125px
-}
+.rn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:24px}
+.rn-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px;min-height:125px}
 .rn-card h3{font-size:1.03rem;margin:0 0 9px}
 .rn-card p{font-size:.91rem;line-height:1.85;color:#555;margin:0}
 .rn-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.rn-tag{
-border:1px solid #c8b58e;border-radius:999px;
-padding:7px 12px;color:var(--gold2);font-size:.9rem
-}
+.rn-tag{border:1px solid #c8b58e;border-radius:999px;padding:7px 12px;color:var(--gold2);font-size:.9rem}
 .rn-filter{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.rn-filter input,.rn-filter select{
-background:#fff;color:#171717;border:1px solid #ccc;
-border-radius:10px;padding:12px;min-width:180px;font:inherit
-}
-.rn-note{
-margin-top:20px;padding:14px 16px;border-right:3px solid var(--gold);
-background:#fafafa;color:#444;line-height:1.9;border-radius:8px
-}
+.rn-filter input,.rn-filter select{background:#fff;color:#171717;border:1px solid #ccc;border-radius:10px;padding:12px;min-width:180px;font:inherit}
+.rn-note{margin-top:20px;padding:14px 16px;border-right:3px solid var(--gold);background:#fafafa;color:#444;line-height:1.9;border-radius:8px}
 .rn-small{font-size:.83rem;color:#666;line-height:1.8}
-.rn-pill{
-font-size:.78rem;color:var(--gold2);
-border:1px solid #c8b58e;padding:4px 8px;
-border-radius:999px;display:inline-block;margin-bottom:10px
-}
+.rn-pill{font-size:.78rem;color:var(--gold2);border:1px solid #c8b58e;padding:4px 8px;border-radius:999px;display:inline-block;margin-bottom:10px}
 .rn-empty{display:none;color:#79591f;margin-top:15px}
-
 .rn-archive{margin-top:35px;padding:24px 0;border-top:1px solid #dedede}
 .rn-archive-status{font-size:.88rem;color:#555;margin:12px 0}
-.rn-archive-grid{
-display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px
-}
-.rn-track-cover{
-height:125px;display:grid;place-items:center;
-background:linear-gradient(135deg,#eee,#fafafa);
-font-size:2.7rem;overflow:hidden
-}
+.rn-archive-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.rn-track-cover{height:125px;display:grid;place-items:center;background:linear-gradient(135deg,#eee,#fafafa);font-size:2.7rem;overflow:hidden}
 .rn-track-cover img{width:100%;height:100%;object-fit:cover;display:block}
-.rn-track-button{
-margin-top:12px;padding:9px 16px;border:0;border-radius:9px;
-background:#171717;color:#fff;cursor:pointer;font-weight:bold
-}
+.rn-track-button{margin-top:12px;padding:9px 16px;border:0;border-radius:9px;background:#171717;color:#fff;cursor:pointer;font-weight:bold}
 .rn-track-button:disabled{opacity:.55;cursor:wait}
-.rn-player{
-margin-top:20px;padding:17px;border:1px solid #dedede;
-border-radius:14px;background:#fafafa
-}
+.rn-player{margin-top:20px;padding:17px;border:1px solid #dedede;border-radius:14px;background:#fafafa}
 .rn-player p{margin:0 0 10px;color:#171717;font-weight:bold}
 .rn-player audio{width:100%;max-width:700px}
 .rn-track-error{color:#a12626!important;font-size:.85rem}
-
-.footer{
-margin-top:35px;border-top:1px solid #ddd;
-padding:28px 0 20px;color:var(--muted);font-size:.85rem
-}
-.footer-grid{
-display:flex;align-items:center;justify-content:space-between;
-gap:18px;flex-wrap:wrap
-}
+.footer{margin-top:35px;border-top:1px solid #ddd;padding:28px 0 20px;color:var(--muted);font-size:.85rem}
+.footer-grid{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .footer-brand{display:flex;align-items:center;gap:10px}
-.footer-brand img{
-width:44px;height:44px;border-radius:12px;
-object-fit:contain;border:1px solid #ddd;padding:3px
-}
+.footer-brand img{width:44px;height:44px;border-radius:12px;object-fit:contain;border:1px solid #ddd;padding:3px}
 .footer-brand strong{color:#171717}
 .footer-links{display:flex;gap:14px;flex-wrap:wrap}
 .footer-links a:hover{color:var(--gold2)}
-.fineprint{
-border-top:1px solid #ddd;margin-top:18px;
-padding-top:12px;font-size:.78rem;color:#777
-}
-.pill{
-display:inline-block;border:1px solid #c8b58e;
-border-radius:999px;padding:.2rem .65rem;
-color:#79591f;font-size:.78rem
-}
-
+.fineprint{border-top:1px solid #ddd;margin-top:18px;padding-top:12px;font-size:.78rem;color:#777}
+.pill{display:inline-block;border:1px solid #c8b58e;border-radius:999px;padding:.2rem .65rem;color:#79591f;font-size:.78rem}
 @media(max-width:950px){
 .hero-grid{grid-template-columns:1fr .7fr;gap:10px}
 .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -329,10 +151,7 @@ color:#79591f;font-size:.78rem
 @media(max-width:650px){
 .topbar{padding:10px 0;flex-wrap:wrap;gap:8px}
 .brand img{width:48px;height:48px}
-.nav{
-order:3;width:100%;justify-content:space-between;
-gap:8px;font-size:.8rem;padding-bottom:5px
-}
+.nav{order:3;width:100%;justify-content:space-between;gap:8px;font-size:.8rem;padding-bottom:5px}
 .hero{padding-top:35px}
 .hero-grid{grid-template-columns:1fr}
 .hero-art{min-height:185px;grid-row:1}
@@ -378,7 +197,6 @@ html{scroll-behavior:auto}
 <img src="logo-rangenava.jpg" alt="لوگوی رنگ نوا">
 <span class="brand-title">رنگ نوا<small>RANGENAVA</small></span>
 </a>
-
 <nav class="nav" aria-label="منوی اصلی">
 <a href="music/">موسیقی</a>
 <a href="#clips">کلیپ</a>
@@ -388,7 +206,6 @@ html{scroll-behavior:auto}
 <a href="#artists">هنرمندان</a>
 <a href="#events">کنسرت‌ها</a>
 </nav>
-
 <a class="nav-cta" href="#search">جست‌وجو در رنگ نوا ↗</a>
 </div>
 </header>
@@ -399,42 +216,28 @@ html{scroll-behavior:auto}
 <div>
 <span class="eyebrow">خانه‌ای برای موسیقی و فرهنگ</span>
 <h1>هر نغمه، هر واژه؛<br><span>یک جهان تازه</span></h1>
-<p class="hero-copy">
-رنگ نوا، جایی برای کشف موسیقی ایرانی و جهان، آشنایی با هنرمندان، شعر، ادبیات و فرهنگ.
-</p>
-
+<p class="hero-copy">رنگ نوا، جایی برای کشف موسیقی ایرانی و جهان، آشنایی با هنرمندان، شعر، ادبیات و فرهنگ.</p>
 <div class="hero-actions">
 <a class="button" href="music/">ورود به آرشیو موسیقی</a>
 <a class="button secondary" href="#poetry">کشف دنیای شعر</a>
 </div>
-
 <form class="search-panel" id="searchForm">
 <input id="searchInput" type="search" placeholder="نام آهنگ، خواننده یا موضوع موردنظر..." aria-label="جست‌وجو در رنگ نوا">
 <button type="submit">جست‌وجو ↗</button>
 </form>
 <p class="search-help">جست‌وجو میان محتوای سایت و آهنگ‌های منتشرشده آرشیو رنگ نوا.</p>
-
 <div class="quicklinks">
-<a href="#music">موسیقی ایرانی</a>
-<a href="#music">موسیقی محلی</a>
-<a href="#poetry">شعر فارسی</a>
-<a href="#podcasts">پادکست</a>
-<a href="#events">رویدادهای موسیقی</a>
+<a href="#music">موسیقی ایرانی</a><a href="#music">موسیقی محلی</a><a href="#poetry">شعر فارسی</a><a href="#podcasts">پادکست</a><a href="#events">رویدادهای موسیقی</a>
 </div>
 </div>
-
 <div class="hero-art" aria-hidden="true">
-<div class="orbit"></div>
-<img class="hero-logo" src="logo-rangenava.jpg" alt="">
+<div class="orbit"></div><img class="hero-logo" src="logo-rangenava.jpg" alt="">
 </div>
 </div>
 </div>
 
 <section class="wrap" aria-labelledby="start-title">
-<div class="section-head">
-<div><h2 id="start-title">از کجا شروع کنیم؟</h2><p>مسیرت را در دنیای رنگ نوا پیدا کن</p></div>
-<span class="tiny-label">کشف کن · گوش بده · بخوان</span>
-</div>
+<div class="section-head"><div><h2 id="start-title">از کجا شروع کنیم؟</h2><p>مسیرت را در دنیای رنگ نوا پیدا کن</p></div><span class="tiny-label">کشف کن · گوش بده · بخوان</span></div>
 <div class="category-grid">
 <a class="category" href="music/"><span class="icon">🎵</span><span><strong>موسیقی</strong><small>ایرانی و جهان</small></span></a>
 <a class="category" href="#clips"><span class="icon">🎬</span><span><strong>کلیپ و اجرا</strong><small>تصویر و صدا</small></span></a>
@@ -446,11 +249,7 @@ html{scroll-behavior:auto}
 </section>
 
 <section class="wrap" id="music">
-<div class="section-head">
-<div><h2>🎵 دنیای موسیقی</h2><p>از ریشه‌های موسیقی ایران تا صداهای سراسر جهان</p></div>
-<span class="pill">بخش اصلی رنگ نوا</span>
-</div>
-
+<div class="section-head"><div><h2>🎵 دنیای موسیقی</h2><p>از ریشه‌های موسیقی ایران تا صداهای سراسر جهان</p></div><span class="pill">بخش اصلی رنگ نوا</span></div>
 <div class="cards searchable">
 <article class="content-card" data-search="موسیقی سنتی ایرانی دستگاه آواز تار سه تار سنتور نی کمانچه ردیف"><div class="card-cover">🎻</div><div class="card-content"><h3>موسیقی سنتی ایران</h3><p>دستگاه‌ها، آوازها و سازهای ایرانی</p><span class="card-tag">موسیقی ایرانی</span></div></article>
 <article class="content-card" data-search="موسیقی محلی لری لرستان خرم آباد کردی گیلکی بختیاری ترکی قشقایی نغمه منطقه ای"><div class="card-cover cover-green">🪕</div><div class="card-content"><h3>موسیقی محلی ایران</h3><p>نغمه‌ها و فرهنگ موسیقایی مناطق مختلف</p><span class="card-tag">فرهنگ‌های محلی</span></div></article>
@@ -466,9 +265,7 @@ html{scroll-behavior:auto}
 <article class="content-card" data-search="موسیقی مذهبی آیینی عرفانی نواهای نیایشی"><div class="card-cover">🕊️</div><div class="card-content"><h3>موسیقی آیینی و معنوی</h3><p>نواها و سنت‌های موسیقایی آیینی</p><span class="card-tag">آیینی</span></div></article>
 </div>
 
-<div class="section-head" style="margin-top:28px">
-<div><h2>🎼 سازها و موسیقی سازی</h2><p>جست‌وجو و کشف آثار بر اساس ساز؛ فهرست قابل گسترش به سازهای ایرانی و جهان</p></div>
-</div>
+<div class="section-head" style="margin-top:28px"><div><h2>🎼 سازها و موسیقی سازی</h2><p>جست‌وجو و کشف آثار بر اساس ساز؛ فهرست قابل گسترش به سازهای ایرانی و جهان</p></div></div>
 <div class="instrument-grid searchable">
 <article class="instrument content-card" data-search="سنتور ساز ایرانی آثار سنتورنوازی"><span class="icon">🎼</span><strong>سنتور</strong><small>ایرانی</small></article>
 <article class="instrument content-card" data-search="تار سه تار عود سازهای زهی ایرانی"><span class="icon">🪕</span><strong>تار، سه‌تار و عود</strong><small>زهی ایرانی</small></article>
@@ -481,20 +278,13 @@ html{scroll-behavior:auto}
 <article class="instrument content-card" data-search="درامز کاخن پرکاشن ماریمبا زیلوفون"><span class="icon">🥁</span><strong>درامز و پرکاشن</strong><small>کوبه‌ای جهان</small></article>
 <article class="instrument content-card" data-search="هارپ آکاردئون بانجو ماندولین بالالایکا سازهای جهان"><span class="icon">🎶</span><strong>سازهای دیگر جهان</strong><small>هارپ، آکاردئون و بیشتر</small></article>
 </div>
-
 <p class="search-help">این دسته‌بندی‌ها نقطه شروع هستند؛ فهرست کامل سازها در مرحله تکمیل بانک اطلاعاتی گسترش می‌یابد.</p>
 
 <div class="rn-archive" id="rnMusicArchiveSection">
-<div class="section-head">
-<div><h2>🎧 آرشیو آهنگ‌های رنگ نوا</h2><p>آثار منتشرشده و دارای وضعیت حقوقی تأییدشده</p></div>
-<span class="pill">آرشیو آنلاین</span>
-</div>
+<div class="section-head"><div><h2>🎧 آرشیو آهنگ‌های رنگ نوا</h2><p>آثار منتشرشده و دارای وضعیت حقوقی تأییدشده</p></div><span class="pill">آرشیو آنلاین</span></div>
 <p id="rnMusicStatus" class="rn-archive-status" aria-live="polite">در حال دریافت آرشیو موسیقی...</p>
 <div id="rnMusicArchive" class="rn-archive-grid searchable"></div>
-<div class="rn-player">
-<p id="rnNowPlaying">هنوز آهنگی انتخاب نشده است.</p>
-<audio id="rnAudioPlayer" controls preload="none"></audio>
-</div>
+<div class="rn-player"><p id="rnNowPlaying">هنوز آهنگی انتخاب نشده است.</p><audio id="rnAudioPlayer" controls preload="none"></audio></div>
 </div>
 </section>
 
@@ -603,10 +393,7 @@ html{scroll-behavior:auto}
 <div class="rn-filter">
 <input id="rnCatalogSearch" type="search" placeholder="جست‌وجوی هنرمند، اثر، ساز یا سبک…" aria-label="جست‌وجو در نمونه بانک اطلاعاتی">
 <select id="rnTypeFilter" aria-label="فیلتر نوع محتوا">
-<option value="all">همه نوع‌ها</option>
-<option value="artist">هنرمندان</option>
-<option value="work">آثار نمونه</option>
-<option value="instrument">سازها</option>
+<option value="all">همه نوع‌ها</option><option value="artist">هنرمندان</option><option value="work">آثار نمونه</option><option value="instrument">سازها</option>
 </select>
 </div>
 <div class="rn-grid" id="rnCatalog">
@@ -625,17 +412,8 @@ html{scroll-behavior:auto}
 <footer class="footer">
 <div class="wrap">
 <div class="footer-grid">
-<div class="footer-brand">
-<img src="logo-rangenava.jpg" alt="">
-<div><strong>رنگ نوا | Rangenava</strong><br><span>رنگی از جنس شعر، موسیقی و هنر</span></div>
-</div>
-<div class="footer-links">
-<a href="music/">موسیقی</a>
-<a href="#poetry">شعر</a>
-<a href="#books">کتاب</a>
-<a href="#events">رویدادها</a>
-<a href="#top">بازگشت به بالا ↑</a>
-</div>
+<div class="footer-brand"><img src="logo-rangenava.jpg" alt=""><div><strong>رنگ نوا | Rangenava</strong><br><span>رنگی از جنس شعر، موسیقی و هنر</span></div></div>
+<div class="footer-links"><a href="music/">موسیقی</a><a href="#poetry">شعر</a><a href="#books">کتاب</a><a href="#events">رویدادها</a><a href="#top">بازگشت به بالا ↑</a></div>
 </div>
 <div class="fineprint">نسخه در حال توسعه · دسته‌بندی سبک‌ها و سازها در حال تکمیل است. آثار موسیقی فقط در صورت تأیید وضعیت حقوقی و انتشار نمایش داده می‌شوند.</div>
 </div>
@@ -666,27 +444,20 @@ function addResult(name,description,url){
 const item=document.createElement("a");
 item.className="result-item";
 item.href=url;
-
 const strong=document.createElement("strong");
 strong.textContent=name;
-
 const small=document.createElement("small");
 small.textContent=description||"مشاهده محتوا در رنگ‌نوا";
-
 item.append(strong,small);
 list.append(item);
 }
 
 async function searchMusic(query){
 const config=window.RANGENAVA_CONFIG;
-if(!config||!config.url){
-throw new Error("تنظیمات اتصال به آرشیو موسیقی پیدا نشد.");
-}
+if(!config||!config.url)throw new Error("تنظیمات اتصال به آرشیو موسیقی پیدا نشد.");
 
 const key=config.anonKey||config.publishableKey||config.publishable_key;
-if(!key||!window.supabase){
-throw new Error("اتصال به پایگاه داده آماده نیست.");
-}
+if(!key||!window.supabase)throw new Error("اتصال به پایگاه داده آماده نیست.");
 
 const client=window.supabase.createClient(config.url,key);
 
@@ -697,68 +468,64 @@ const {data:tracks,error}=await client
 .in("rights_status",["licensed","public_domain"]);
 
 if(error)throw error;
+if(!tracks?.length)return [];
+
+const trackIds=tracks.map(t=>t.id);
+const {data:links,error:linkError}=await client
+.from("track_artists")
+.select("track_id,artist_id")
+.in("track_id",trackIds);
+
+if(linkError)console.warn("Artist links search:",linkError);
+
+const artistIds=[...new Set((links||[]).map(x=>x.artist_id).filter(Boolean))];
+let artists=[];
+
+if(artistIds.length){
+const {data,error:artistError}=await client
+.from("artists")
+.select("*")
+.in("id",artistIds);
+
+if(!artistError)artists=data||[];
+else console.warn("Artist names search:",artistError);
+}
 
 const results=[];
-const artistIds=[];
 
-for(const track of (tracks||[])){
+for(const track of tracks){
+const linkedIds=(links||[])
+.filter(x=>x.track_id===track.id)
+.map(x=>x.artist_id);
+
+const names=artists
+.filter(a=>linkedIds.includes(a.id))
+.flatMap(a=>[
+a.stage_name,a.name,a.full_name,a.artist_name,
+a.name_fa,a.name_en,a.stage_name_fa,a.stage_name_en
+])
+.filter(Boolean);
+
+const artistText=[...new Set(names)].join(" ");
 const titleFa=track.title||"";
-const titleEn=(titleFa==="زمونه"?"Zamouneh":"");
+let aliases="";
+
+if(norm(titleFa)==="زمونه")aliases="zamouneh zamooneh zamaneh";
+if(norm(artistText).includes("هایده")||norm(artistText).includes("hayedeh")){
+aliases+=" هایده hayedeh haydeh";
+}
+
 const searchable=norm(
-titleFa+" "+titleEn+" "+
-(track.slug||"")+" "+
-(track.description||"")
+titleFa+" "+(track.slug||"")+" "+
+(track.description||"")+" "+artistText+" "+aliases
 );
 
 if(searchable.includes(query)){
-results.push({
-track,
-artistText:""
-});
+results.push({track,artistText});
 }
 }
 
-const {data:links,error:linkError}=await client
-.from("track_artists")
-.select("track_id,artist_id");
-
-if(!linkError&&links&&links.length){
-const relevantIds=results.map(x=>x.track.id);
-const ids=[...new Set(
-links.filter(x=>relevantIds.includes(x.track_id))
-.map(x=>x.artist_id).filter(Boolean)
-)];
-
-if(ids.length){
-const {data:artists}=await client
-.from("artists")
-.select("*")
-.in("id",ids);
-
-for(const result of results){
-const idsForTrack=links
-.filter(x=>x.track_id===result.track.id)
-.map(x=>x.artist_id);
-
-const names=(artists||[])
-.filter(a=>idsForTrack.includes(a.id))
-.map(a=>a.stage_name||a.name||a.full_name||a.artist_name||"")
-.filter(Boolean);
-
-result.artistText=names.join("، ");
-}
-}
-}
-
-return results.filter(result=>{
-if(norm(result.artistText).includes(query))return true;
-
-if(query==="هایده"||query==="hayedeh"){
-return norm(result.artistText+" هایده hayedeh").includes(query);
-}
-
-return true;
-});
+return results;
 }
 
 form.addEventListener("submit",async function(event){
@@ -766,11 +533,7 @@ event.preventDefault();
 
 const original=input.value.trim();
 const query=norm(original);
-
-if(!query){
-input.focus();
-return;
-}
+if(!query){input.focus();return;}
 
 list.replaceChildren();
 box.classList.remove("hidden");
@@ -778,9 +541,11 @@ no.classList.add("hidden");
 title.textContent="در حال جست‌وجو...";
 
 let total=0;
+let musicSearchSucceeded=false;
 
 try{
 const musicResults=await searchMusic(query);
+musicSearchSucceeded=true;
 
 musicResults.forEach(result=>{
 const track=result.track;
@@ -796,13 +561,13 @@ total++;
 console.error("Music search error:",error);
 }
 
-const cards=[...document.querySelectorAll(".searchable .content-card")];
+const cards=[...document.querySelectorAll(".searchable .content-card")]
+.filter(card=>!card.closest("#rnMusicArchive"));
 
-const found=cards.filter(card=>{
-return norm(card.innerText+" "+(card.dataset.search||"")).includes(query);
-});
+cards.forEach(card=>{
+const searchable=norm(card.innerText+" "+(card.dataset.search||""));
+if(!searchable.includes(query))return;
 
-found.forEach(card=>{
 const section=card.closest("section[id]");
 const target=section?("#"+section.id):"#music";
 
@@ -817,6 +582,12 @@ total++;
 title.textContent="نتایج جست‌وجو برای «"+original+"»";
 no.classList.toggle("hidden",total>0);
 
+if(!musicSearchSucceeded&&total===0){
+no.textContent="ارتباط با آرشیو موسیقی برقرار نشد. لطفاً کمی بعد دوباره تلاش کن.";
+}else{
+no.textContent="نمونه‌ای پیدا نشد. عبارت دیگری را امتحان کن.";
+}
+
 box.scrollIntoView({behavior:"smooth",block:"nearest"});
 });
 })();
@@ -828,7 +599,6 @@ const input=document.getElementById("rnCatalogSearch");
 const type=document.getElementById("rnTypeFilter");
 const cards=[...document.querySelectorAll(".rn-record")];
 const empty=document.getElementById("rnNoResults");
-
 if(!input||!type)return;
 
 const norm=value=>String(value||"")
@@ -847,7 +617,6 @@ cards.forEach(card=>{
 const matchesType=selected==="all"||card.dataset.type===selected;
 const matchesText=!query||norm(card.innerText+" "+card.dataset.search).includes(query);
 const visible=matchesType&&matchesText;
-
 card.style.display=visible?"":"none";
 if(visible)count++;
 });
@@ -872,13 +641,8 @@ const archive=document.getElementById("rnMusicArchive");
 const audio=document.getElementById("rnAudioPlayer");
 const nowPlaying=document.getElementById("rnNowPlaying");
 
-function showStatus(message){
-status.textContent=message;
-}
-
-function normalizeError(error){
-return error?.message||error?.error_description||"خطای نامشخص";
-}
+function showStatus(message){status.textContent=message;}
+function normalizeError(error){return error?.message||error?.error_description||"خطای نامشخص";}
 
 async function getCoverUrl(path,client){
 if(!path)return null;
@@ -892,10 +656,7 @@ const {data,error}=await client.storage
 .from("rangenava-media")
 .createSignedUrl(imagePath,3600);
 
-if(error){
-console.warn("Cover signing error:",error);
-return null;
-}
+if(error){console.warn("Cover signing error:",error);return null;}
 return data?.signedUrl||null;
 }
 
@@ -917,7 +678,6 @@ const {data:tracks,error}=await client
 .order("created_at",{ascending:false});
 
 if(error)throw error;
-
 archive.replaceChildren();
 
 if(!tracks?.length){
@@ -950,16 +710,6 @@ detail.style.display="inline-block";
 detail.textContent="مشاهده صفحه آهنگ";
 detail.href="music/track.html?id="+encodeURIComponent(track.id);
 
-const imagePromise=getCoverUrl(track.cover_url,client).then(url=>{
-if(!url)return;
-const img=document.createElement("img");
-img.src=url;
-img.alt="جلد "+(track.title||"آهنگ");
-img.loading="lazy";
-img.onerror=()=>img.remove();
-cover.replaceChildren(img);
-});
-
 const playButton=document.createElement("button");
 playButton.className="rn-track-button";
 playButton.type="button";
@@ -978,7 +728,20 @@ const {data,error}=await client.functions.invoke(
 
 if(error)throw error;
 
-const audioUrl=data?.audioUrl||data?.audio_url||data?.signedUrl||data?.url;
+const audioUrl=
+data?.audioUrl||
+data?.audio_url||
+data?.signedUrl||
+data?.signedURL||
+data?.signed_url||
+data?.url||
+data?.data?.audioUrl||
+data?.data?.audio_url||
+data?.data?.signedUrl||
+data?.data?.signedURL||
+data?.data?.signed_url||
+data?.data?.url;
+
 if(!audioUrl)throw new Error("لینک پخش دریافت نشد.");
 
 audio.pause();
@@ -1004,7 +767,16 @@ card.append(cover,content);
 card.dataset.search=(track.title||"")+" "+(track.description||"")+" "+(track.slug||"");
 archive.append(card);
 
-await imagePromise;
+/* دریافت جلد مستقل از ساخت کارت‌ها؛ بارگذاری جلد دیگر نمایش بقیه کارت‌ها را متوقف نمی‌کند. */
+getCoverUrl(track.cover_url,client).then(url=>{
+if(!url)return;
+const img=document.createElement("img");
+img.src=url;
+img.alt="جلد "+(track.title||"آهنگ");
+img.loading="lazy";
+img.onerror=()=>img.remove();
+cover.replaceChildren(img);
+}).catch(error=>console.warn("Cover loading error:",error));
 }
 
 }catch(error){
