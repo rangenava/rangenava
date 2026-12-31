@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -24,27 +23,25 @@
 :root{
   color-scheme:light;
   --bg:#fff;
-  --surface:#fff;
   --soft:#faf9f6;
   --text:#171717;
   --muted:#777;
   --gold:#9a742f;
   --gold-dark:#79591f;
-  --line:#e8e4dc;
-  --shadow:0 18px 55px rgba(0,0,0,.07);
+  --line:#e9e5dc;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0;
-  background:var(--bg);
+  background:#fff;
   color:var(--text);
   font-family:Tahoma,"Segoe UI",Arial,sans-serif;
   line-height:1.9;
 }
 a{color:inherit;text-decoration:none}
 button{font:inherit}
-.wrap{width:min(1080px,92%);margin:auto}
+.wrap{width:min(1000px,92%);margin:auto}
 
 /* Header */
 .header{
@@ -56,7 +53,7 @@ button{font:inherit}
   backdrop-filter:blur(12px);
 }
 .topbar{
-  min-height:78px;
+  min-height:72px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -64,16 +61,16 @@ button{font:inherit}
 }
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{
-  width:53px;
-  height:53px;
+  width:49px;
+  height:49px;
   object-fit:contain;
-  border:1px solid #ddd;
+  border:1px solid #e5e0d7;
   border-radius:12px;
   padding:3px;
 }
 .brand-name{
-  font-weight:800;
-  font-size:1.05rem;
+  font-weight:900;
+  font-size:1rem;
   line-height:1.4;
 }
 .brand-name small{
@@ -82,267 +79,237 @@ button{font:inherit}
   text-align:right;
   color:var(--gold-dark);
   letter-spacing:2px;
-  font-size:.65rem;
+  font-size:.62rem;
 }
-.nav{display:flex;gap:20px;font-size:.88rem}
-.nav a{transition:color .2s}
+.nav{display:flex;gap:20px;font-size:.86rem}
 .nav a:hover,.nav a.active{color:var(--gold-dark)}
 
 /* Breadcrumb */
 .breadcrumb{
-  padding:22px 0 15px;
+  padding:20px 0 12px;
   color:var(--muted);
-  font-size:.82rem;
+  font-size:.8rem;
 }
 .breadcrumb a{color:var(--gold-dark)}
 .breadcrumb span{margin:0 5px}
 
-/* Main */
-.main{padding:10px 0 65px}
-.page-heading{
-  margin:0 0 20px;
+/* Page */
+.main{padding-bottom:65px}
+.page-label{
   display:flex;
   align-items:center;
-  gap:10px;
+  justify-content:center;
+  gap:9px;
+  margin:12px auto 23px;
+  color:var(--gold-dark);
+  font-size:.8rem;
+  font-weight:bold;
 }
-.page-heading .music-icon{
-  width:42px;
-  height:42px;
-  border-radius:13px;
+.page-label .symbol{
+  width:31px;
+  height:31px;
   display:grid;
   place-items:center;
   background:#f7f2e7;
-  color:var(--gold-dark);
-  font-size:1.35rem;
-}
-.page-heading h2{
-  margin:0;
-  font-size:1.12rem;
-  font-weight:800;
-}
-.page-heading p{
-  margin:2px 0 0;
-  color:var(--muted);
-  font-size:.78rem;
+  border-radius:10px;
+  font-size:1.15rem;
 }
 
-/* Track card */
-.track-layout{
-  display:grid;
-  grid-template-columns:minmax(0,430px) minmax(0,1fr);
-  gap:42px;
-  align-items:center;
-  padding:30px;
+/* Player main stage */
+.player-stage{
+  width:min(620px,100%);
+  margin:0 auto;
+  padding:30px 35px 28px;
   border:1px solid var(--line);
-  border-radius:25px;
-  background:var(--surface);
-  box-shadow:var(--shadow);
+  border-radius:27px;
+  background:#fff;
+  box-shadow:0 15px 50px rgba(0,0,0,.055);
+  text-align:center;
 }
-.cover-column{min-width:0}
-.cover-label{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:12px;
-  color:var(--muted);
-  font-size:.78rem;
-}
-.cover-label strong{
-  color:var(--gold-dark);
-  font-weight:700;
-}
-.cover-area{
-  width:100%;
+.cover-frame{
+  width:min(100%,390px);
   aspect-ratio:1/1;
+  margin:0 auto 25px;
+  position:relative;
+  border-radius:20px;
   overflow:hidden;
-  border-radius:19px;
-  background:linear-gradient(145deg,#f0eee8,#fafafa);
-  border:1px solid #e7e2d7;
-  display:grid;
-  place-items:center;
-  box-shadow:0 12px 30px rgba(0,0,0,.09);
+  background:linear-gradient(145deg,#f1eee6,#faf9f6);
+  border:1px solid #e7e1d5;
+  box-shadow:0 15px 35px rgba(0,0,0,.12);
 }
-.cover-area img{
+.cover-frame img{
+  display:block;
   width:100%;
   height:100%;
   object-fit:cover;
-  display:block;
 }
 .cover-placeholder{
-  font-size:5rem;
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
   color:var(--gold);
+  font-size:5rem;
 }
+.cover-placeholder.hidden{display:none}
 
-/* Track information */
-.info{min-width:0}
-.content-type{
+.track-type{
   display:inline-flex;
   align-items:center;
   gap:7px;
-  padding:6px 13px;
+  padding:5px 13px;
   border:1px solid #e8dcc2;
   background:#faf7ef;
   color:var(--gold-dark);
   border-radius:30px;
-  font-size:.78rem;
+  font-size:.75rem;
   font-weight:bold;
 }
-.content-type .dot{
+.track-type:before{
+  content:"";
   width:7px;
   height:7px;
-  border-radius:50%;
   background:var(--gold);
+  border-radius:50%;
 }
-.kicker{
-  margin-top:17px;
-  color:var(--muted);
-  font-size:.72rem;
-  letter-spacing:2px;
-  direction:ltr;
-  text-align:right;
-}
-h1{
-  margin:5px 0 0;
-  font-size:clamp(2rem,4vw,3.15rem);
-  line-height:1.5;
+.track-title{
+  margin:13px 0 0;
+  font-size:clamp(1.8rem,5vw,2.65rem);
+  line-height:1.55;
   font-weight:900;
 }
-.artist{
-  color:var(--gold-dark);
-  font-size:1.2rem;
-  font-weight:bold;
-  margin-top:4px;
-}
-.latin{
-  direction:ltr;
-  text-align:right;
-  color:#888;
-  font-size:.85rem;
+.track-artist{
   margin-top:3px;
+  font-size:1.15rem;
+  font-weight:bold;
+  color:var(--gold-dark);
 }
-.divider{
-  width:65px;
+.track-latin{
+  direction:ltr;
+  margin-top:3px;
+  color:#929292;
+  font-size:.82rem;
+}
+.gold-line{
+  width:55px;
   height:3px;
   background:var(--gold);
   border-radius:5px;
-  margin:21px 0 17px;
-}
-.description-title{
-  font-size:.88rem;
-  font-weight:bold;
-  margin:0 0 7px;
-}
-.description{
-  color:#666;
-  font-size:.91rem;
-  white-space:pre-wrap;
-  margin:0 0 23px;
-  line-height:2.1;
+  margin:19px auto 22px;
 }
 
 /* Actions */
 .actions{
   display:flex;
-  gap:11px;
-  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  margin:0 auto;
 }
 .btn{
+  min-height:51px;
+  padding:12px 23px;
+  border-radius:14px;
   border:1px solid #171717;
   background:#171717;
-  color:white;
-  border-radius:13px;
-  padding:13px 20px;
+  color:#fff;
   font-weight:bold;
   cursor:pointer;
-  min-width:155px;
   transition:.2s;
 }
 .btn:hover{
   background:var(--gold-dark);
   border-color:var(--gold-dark);
-  transform:translateY(-1px);
+  transform:translateY(-2px);
 }
 .btn.secondary{
-  background:white;
+  background:#fff;
+  border-color:#d8c49b;
   color:var(--gold-dark);
-  border-color:var(--gold);
 }
-.btn.secondary:hover{
-  background:#faf7ef;
-}
+.btn.secondary:hover{background:#faf7ef}
 .btn:disabled{opacity:.55;cursor:wait;transform:none}
 
-/* Player */
-.player-box{
-  margin-top:22px;
-  padding:22px 25px;
+/* Audio player */
+.audio-section{
+  margin-top:23px;
+  padding:17px 19px;
+  border-radius:17px;
   background:var(--soft);
   border:1px solid var(--line);
-  border-radius:19px;
+  text-align:right;
 }
-.player-heading{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin-bottom:13px;
-}
-.player-icon{
-  width:42px;
-  height:42px;
-  display:grid;
-  place-items:center;
-  border-radius:12px;
-  background:#eee8da;
-  color:var(--gold-dark);
-  font-size:1.25rem;
-}
-.player-heading h2{
-  font-size:1rem;
-  margin:0;
-}
-.player-heading p{
-  margin:2px 0 0;
-  color:var(--muted);
-  font-size:.76rem;
+.audio-title{
+  margin:0 0 9px;
+  font-size:.85rem;
+  font-weight:bold;
 }
 audio{
-  width:100%;
   display:block;
+  width:100%;
   height:42px;
 }
 .status{
-  margin-top:13px;
-  color:var(--muted);
-  font-size:.82rem;
   min-height:25px;
+  margin-top:12px;
+  font-size:.78rem;
+  color:var(--muted);
+  text-align:center;
 }
 
-/* Bottom navigation */
+/* Description */
+.description-section{
+  width:min(760px,100%);
+  margin:28px auto 0;
+  padding:22px 25px;
+  border:1px solid var(--line);
+  border-radius:19px;
+  background:#fff;
+}
+.description-heading{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 9px;
+  font-size:1rem;
+  font-weight:900;
+}
+.description-heading span{
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  background:#f7f2e7;
+  color:var(--gold-dark);
+}
+.description{
+  margin:0;
+  color:#666;
+  font-size:.9rem;
+  line-height:2.2;
+  white-space:pre-wrap;
+}
+
+/* Bottom links */
 .bottom-links{
+  width:min(760px,100%);
+  margin:24px auto 0;
   display:flex;
   justify-content:space-between;
-  align-items:center;
   gap:15px;
   flex-wrap:wrap;
-  margin-top:25px;
+  font-size:.84rem;
 }
-.back-link{
-  color:var(--gold-dark);
-  font-weight:bold;
-  font-size:.88rem;
-}
-.home-link{
-  color:var(--muted);
-  font-size:.85rem;
-}
-.back-link:hover,.home-link:hover{color:#171717}
+.back-link{color:var(--gold-dark);font-weight:bold}
+.home-link{color:var(--muted)}
 
 /* Footer */
 .footer{
   border-top:1px solid var(--line);
-  padding:25px 0;
+  padding:24px 0;
   color:#777;
-  font-size:.83rem;
+  font-size:.82rem;
 }
 .footer-inner{
   display:flex;
@@ -354,51 +321,55 @@ audio{
 .footer strong{color:#171717}
 
 /* Mobile */
-@media(max-width:760px){
-  .topbar{min-height:68px}
-  .nav{gap:13px;font-size:.8rem}
+@media(max-width:600px){
+  .topbar{min-height:65px}
+  .nav{gap:13px;font-size:.78rem}
+  .brand img{width:43px;height:43px}
+  .brand-name{font-size:.9rem}
 
-  .breadcrumb{padding:17px 0 12px}
-  .main{padding-top:8px}
+  .breadcrumb{padding:15px 0 8px;font-size:.74rem}
+  .page-label{margin:12px auto 17px}
 
-  .page-heading{margin-bottom:14px}
-  .page-heading .music-icon{
-    width:38px;
-    height:38px;
+  .player-stage{
+    padding:18px 15px 19px;
+    border-radius:21px;
   }
-
-  .track-layout{
-    grid-template-columns:1fr;
-    gap:22px;
-    padding:16px;
-    border-radius:19px;
-  }
-  .cover-column{width:100%}
-  .cover-area{
-    max-width:440px;
-    margin:auto;
+  .cover-frame{
+    width:min(100%,360px);
     border-radius:16px;
+    margin-bottom:20px;
   }
-  .info{padding:0 3px 5px}
-  .kicker{margin-top:13px}
-  h1{font-size:2.1rem}
-  .artist{font-size:1.08rem}
-  .description{font-size:.88rem}
-  .btn{flex:1;min-width:0}
-  .player-box{
-    margin-top:15px;
-    padding:17px;
+  .track-title{font-size:2rem}
+  .track-artist{font-size:1.05rem}
+  .gold-line{margin:16px auto 19px}
+
+  .actions{gap:9px}
+  .btn{
+    flex:1;
+    min-width:0;
+    padding:11px 9px;
+    font-size:.86rem;
+  }
+
+  .audio-section{
+    padding:14px 12px;
+    margin-top:17px;
+  }
+  .description-section{
+    margin-top:18px;
+    padding:18px 16px;
+  }
+  .description{font-size:.85rem}
+  .bottom-links{
+    flex-direction:column;
+    gap:9px;
   }
 }
-
-@media(max-width:420px){
-  .nav{gap:10px;font-size:.74rem}
-  .brand img{width:44px;height:44px}
-  .brand-name{font-size:.9rem}
-  .track-layout{padding:13px}
+@media(max-width:370px){
+  .nav{gap:9px;font-size:.72rem}
+  .track-title{font-size:1.75rem}
   .actions{flex-direction:column}
-  .btn{width:100%}
-  .bottom-links{align-items:flex-start;flex-direction:column}
+  .btn{width:100%;flex:auto}
 }
 </style>
 </head>
@@ -427,78 +398,63 @@ audio{
   <div class="breadcrumb">
     <a href="../index.html">خانه</a>
     <span>←</span>
-    <a href="./">موسیقی</a>
+    <a href="./">آرشیو موسیقی</a>
     <span>←</span>
-    <span>پخش آهنگ</span>
+    <span>صفحه آهنگ</span>
   </div>
 
-  <div class="page-heading">
-    <div class="music-icon">♫</div>
-    <div>
-      <h2>صفحه اختصاصی موسیقی</h2>
-      <p>شنیدن و دانلود آهنگ از آرشیو رنگ‌نوا</p>
-    </div>
+  <div class="page-label">
+    <span class="symbol">♫</span>
+    <span>صفحه اختصاصی موسیقی رنگ‌نوا</span>
   </div>
 
-  <section class="track-layout">
+  <section class="player-stage">
 
-    <div class="cover-column">
-      <div class="cover-label">
-        <strong>جلد رسمی آهنگ</strong>
-        <span>RANGENAVA MUSIC</span>
-      </div>
-
-      <div class="cover-area" id="coverArea">
-        <div class="cover-placeholder">♫</div>
-      </div>
+    <div class="cover-frame" id="coverArea">
+      <div class="cover-placeholder" id="coverPlaceholder">♫</div>
     </div>
 
-    <div class="info">
+    <div class="track-type">آهنگ | موسیقی</div>
 
-      <div class="content-type">
-        <span class="dot"></span>
-        آهنگ | موسیقی
-      </div>
+    <h1 class="track-title" id="trackTitle">
+      در حال دریافت اطلاعات آهنگ...
+    </h1>
 
-      <div class="kicker">RANGENAVA MUSIC ARCHIVE</div>
+    <div class="track-artist" id="trackArtist"></div>
+    <div class="track-latin" id="trackLatin"></div>
 
-      <h1 id="trackTitle">در حال دریافت اطلاعات آهنگ...</h1>
-      <div class="artist" id="trackArtist"></div>
-      <div class="latin" id="trackLatin"></div>
+    <div class="gold-line"></div>
 
-      <div class="divider"></div>
+    <div class="actions">
+      <button class="btn" id="playButton" type="button">
+        ▶ پخش آهنگ
+      </button>
 
-      <h2 class="description-title">درباره این آهنگ</h2>
-
-      <p class="description" id="trackDescription">
-        لطفاً کمی صبر کنید...
-      </p>
-
-      <div class="actions">
-        <button class="btn" id="playButton" type="button">
-          ▶ پخش آهنگ
-        </button>
-
-        <button class="btn secondary" id="downloadButton" type="button">
-          ↓ دانلود MP3
-        </button>
-      </div>
-
-      <div class="status" id="statusMessage"></div>
-
+      <button class="btn secondary" id="downloadButton" type="button">
+        ↓ دانلود MP3
+      </button>
     </div>
+
+    <section class="audio-section">
+      <h2 class="audio-title" id="nowPlaying">
+        پخش‌کننده موسیقی رنگ‌نوا
+      </h2>
+      <audio id="audioPlayer" controls controlsList="nodownload" preload="none"></audio>
+    </section>
+
+    <div class="status" id="statusMessage"></div>
+
   </section>
 
-  <section class="player-box" id="playerBox">
-    <div class="player-heading">
-      <div class="player-icon">♫</div>
-      <div>
-        <h2 id="nowPlaying">پخش‌کننده موسیقی رنگ‌نوا</h2>
-        <p>پخش مستقیم این آهنگ از آرشیو رنگ‌نوا</p>
-      </div>
-    </div>
+  <section class="description-section">
+    <h2 class="description-heading">
+      <span>♪</span>
+      درباره این آهنگ
+    </h2>
 
-    <audio id="audioPlayer" controls controlsList="nodownload" preload="none"></audio>
+    <p class="description" id="trackDescription">
+      لطفاً کمی صبر کنید...
+    </p>
   </section>
 
   <div class="bottom-links">
@@ -532,6 +488,7 @@ const artistBox = document.getElementById("trackArtist");
 const latinBox = document.getElementById("trackLatin");
 const descriptionBox = document.getElementById("trackDescription");
 const coverArea = document.getElementById("coverArea");
+const coverPlaceholder = document.getElementById("coverPlaceholder");
 const statusBox = document.getElementById("statusMessage");
 const playButton = document.getElementById("playButton");
 const downloadButton = document.getElementById("downloadButton");
@@ -542,9 +499,9 @@ let client = null;
 let track = null;
 let artistNames = [];
 let artistLatinNames = [];
-let coverUrl = "";
-let audioUrl = "";
 let writerPromise = null;
+let audioUrl = "";
+let coverUrl = "";
 
 function firstValue(object, fields){
   for(const field of fields){
@@ -625,12 +582,8 @@ async function loadArtists(){
       "name_latin","full_name_latin","title_en"
     ]);
 
-    if(name && !artistNames.includes(name)){
-      artistNames.push(name);
-    }
-    if(latin && !artistLatinNames.includes(latin)){
-      artistLatinNames.push(latin);
-    }
+    if(name && !artistNames.includes(name)) artistNames.push(name);
+    if(latin && !artistLatinNames.includes(latin)) artistLatinNames.push(latin);
   });
 
   if(!artistNames.length){
@@ -646,6 +599,7 @@ async function getCover(){
   );
 
   if(error) throw error;
+
   if(!data || !data.coverUrl){
     throw new Error("لینک تصویر جلد دریافت نشد.");
   }
@@ -660,32 +614,37 @@ async function getAudio(){
   );
 
   if(error) throw error;
-  if(!data || !data.audioUrl){
+
+  if(!data || !(data.audioUrl || data.signedURL || data.signed_url)){
     throw new Error("لینک فایل صوتی دریافت نشد.");
   }
 
-  return data.audioUrl;
+  return data.audioUrl || data.signedURL || data.signed_url;
 }
 
 async function showCover(){
   try{
-    coverUrl = await getCover();
+    const url = await getCover();
+    coverUrl = url;
 
-    const image = document.createElement("img");
+    const image = new Image();
     image.alt = "جلد آهنگ " + track.title;
     image.decoding = "async";
-    image.loading = "eager";
     image.fetchPriority = "high";
-    image.src = coverUrl;
 
-    image.onerror = function(){
-      coverArea.innerHTML = '<div class="cover-placeholder">♫</div>';
+    image.onload = function(){
+      coverPlaceholder.classList.add("hidden");
+      coverArea.appendChild(image);
     };
 
-    coverArea.replaceChildren(image);
+    image.onerror = function(){
+      setStatus("تصویر جلد در دسترس نیست؛ سایر امکانات آهنگ فعال هستند.");
+    };
+
+    image.src = url;
+
   }catch(error){
     console.error("Cover error:",error);
-    coverArea.innerHTML = '<div class="cover-placeholder">♫</div>';
   }
 }
 
@@ -694,10 +653,15 @@ async function playTrack(){
   playButton.textContent = "در حال آماده‌سازی...";
 
   try{
-    audioUrl = await getAudio();
-    audio.pause();
-    audio.src = audioUrl;
-    audio.load();
+    if(!audioUrl){
+      audioUrl = await getAudio();
+    }
+
+    if(audio.src !== audioUrl){
+      audio.pause();
+      audio.src = audioUrl;
+      audio.load();
+    }
 
     nowPlaying.textContent =
       "اکنون در حال پخش: " + track.title + " — " + getArtistText();
@@ -706,6 +670,7 @@ async function playTrack(){
 
     playButton.textContent = "▶ در حال پخش";
     setStatus("");
+
   }catch(error){
     console.error("Playback error:",error);
     playButton.textContent = "▶ پخش آهنگ";
@@ -714,6 +679,18 @@ async function playTrack(){
     playButton.disabled = false;
   }
 }
+
+audio.addEventListener("play",function(){
+  playButton.textContent = "▶ در حال پخش";
+});
+
+audio.addEventListener("pause",function(){
+  if(!audio.ended) playButton.textContent = "▶ ادامه پخش";
+});
+
+audio.addEventListener("ended",function(){
+  playButton.textContent = "▶ پخش دوباره";
+});
 
 async function getID3Writer(){
   if(!writerPromise){
@@ -734,12 +711,12 @@ async function getID3Writer(){
 
 async function downloadTrack(){
   downloadButton.disabled = true;
-  downloadButton.textContent = "در حال آماده‌سازی فایل...";
+  downloadButton.textContent = "در حال آماده‌سازی...";
 
   try{
-    const [soundUrl, imageUrl] = await Promise.all([
+    const [soundUrl,imageUrl] = await Promise.all([
       getAudio(),
-      getCover()
+      coverUrl ? Promise.resolve(coverUrl) : getCover()
     ]);
 
     const [soundResponse,imageResponse] = await Promise.all([
@@ -828,10 +805,7 @@ async function downloadTrack(){
 
   }catch(error){
     console.error("Download error:",error);
-    setStatus(
-      "دانلود کامل نشد: " + (error.message || "خطای نامشخص")
-    );
-    downloadButton.textContent = "↓ دانلود MP3";
+    setStatus("دانلود کامل نشد: " + (error.message || "خطای نامشخص"));
   }finally{
     setTimeout(() => {
       downloadButton.disabled = false;
@@ -878,13 +852,14 @@ async function init(){
       track.description || "این اثر را در آرشیو موسیقی رنگ‌نوا بشنوید.";
 
     document.title = track.title + " | رنگ‌نوا";
+
     nowPlaying.textContent =
       "پخش‌کننده موسیقی رنگ‌نوا — " + track.title;
 
     playButton.addEventListener("click",playTrack);
     downloadButton.addEventListener("click",downloadTrack);
 
-    setStatus("اطلاعات آهنگ دریافت شد؛ در حال بارگذاری جلد و هنرمند...");
+    setStatus("در حال آماده‌سازی اطلاعات آهنگ...");
 
     const artistTask = loadArtists().then(() => {
       artistBox.textContent = getArtistText();
@@ -908,7 +883,7 @@ async function init(){
 
     await Promise.allSettled([artistTask,coverTask]);
 
-    setStatus("اطلاعات آهنگ با موفقیت دریافت شد.");
+    setStatus("آهنگ آماده شنیدن است.");
 
   }catch(error){
     console.error("Track page error:",error);
